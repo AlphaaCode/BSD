@@ -1,1 +1,2 @@
-# Standard library only - nothing to install.
+# Bibliotheque standard uniquement - rien a installer pour lancer l outil.
+# Les tests utilisent pytest (installe par run_tests.bat / run_tests.sh).

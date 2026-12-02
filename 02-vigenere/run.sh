@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")" || exit 1
-source ../../scripts/common.sh
-echo "=== TP02 - Vigenere cipher ==="
-echo "  1  Vigenere web tool (browser)"
-echo "  2  Vigenere encrypt/decrypt in the terminal"
+echo "=== TP02 - CryptoBox Vigenere ==="
+echo "  1  Interface web (navigateur)"
+echo "  2  Version terminal"
 opt="${1:-}"
-[ -n "$opt" ] || read -rp "Choose 1-2 [1]: " opt
+[ -n "$opt" ] || read -rp "Choix 1-2 [1]: " opt
 case "${opt:-1}" in
-  1) echo "[run] Opening vigenere_web.html in your browser..."; open_url "$PWD/vigenere_web.html" ;;
-  2) ensure_venv; echo "[run] python vigenere_cli.py"; "$PY" vigenere_cli.py ;;
-  *) fail "Unknown choice '$opt'." ;;
+  1) f="$PWD/vigenere_web.html"
+     if command -v xdg-open >/dev/null; then xdg-open "$f"; elif command -v open >/dev/null; then open "$f"; else echo "Ouvrez $f dans un navigateur"; fi ;;
+  2) python3 vigenere_cli.py ;;
+  *) echo "Choix inconnu '$opt'."; exit 1 ;;
 esac
