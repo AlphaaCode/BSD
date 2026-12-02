@@ -15,7 +15,7 @@ Le but est de comprendre chaque chiffrement et de pouvoir expliquer chaque ligne
 | 01 | Chiffre de César (substitution par décalage) | [`01-caesar/`](01-caesar/) | ✅ corrigé, testé |
 | 02 | Chiffre de Vigenère : chiffrement + casseur automatique (CryptoBox) | `02-vigenere/` | ✅ corrigé, testé |
 | 03 | Suite de chiffrements : César + Vigenère dans un seul outil | [`03-cipher-suite/`](03-cipher-suite/) | ✅ corrigé, testé |
-| 04 | Messagerie v1 : deux parties échangent des messages chiffrés (navigateur seul) | `04-messenger-v1/` | ⏳ à venir |
+| 04 | Messagerie v1 : deux parties échangent des messages chiffrés (navigateur seul) | [`04-messenger-v1/`](04-messenger-v1/) | ✅ corrigé, testé |
 | 05 | Messagerie v2 : relais WebSocket (port 8762) | `05-messenger-v2-websocket/` | ⏳ à venir |
 | 06 | Messagerie v3 : quatre chiffrements (port 8763) | `06-messenger-v3-4-ciphers/` | ⏳ à venir |
 | 07 | Messagerie v4 : chat multi-utilisateurs + espion (port 8764) | `07-messenger-v4-multiuser/` | ⏳ à venir |

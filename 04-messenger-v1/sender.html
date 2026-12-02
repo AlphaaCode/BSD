@@ -1,372 +1,214 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sender - Secure Messenger</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            padding: 30px 0;
-            border-bottom: 2px solid #00d9ff;
-            margin-bottom: 30px;
-        }
-
-        h1 {
-            font-family: 'Courier New', monospace;
-            font-size: 32px;
-            color: #00d9ff;
-            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
-        }
-
-        .subtitle {
-            color: #39ff14;
-            font-size: 14px;
-            margin-top: 10px;
-        }
-
-        .user-badge {
-            display: inline-block;
-            background: #00d9ff;
-            color: #000;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            margin: 20px 0;
-        }
-
-        .cipher-config {
-            background: rgba(26, 31, 58, 0.8);
-            padding: 20px;
-            border-radius: 10px;
-            border: 2px solid #39ff14;
-            margin-bottom: 20px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        label {
-            display: block;
-            color: #00d9ff;
-            font-weight: bold;
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
-
-        select, input, textarea {
-            width: 100%;
-            padding: 12px;
-            background: #1a1f3a;
-            border: 2px solid #39ff14;
-            border-radius: 5px;
-            color: #ffffff;
-            font-size: 14px;
-        }
-
-        select:focus, input:focus, textarea:focus {
-            outline: none;
-            border-color: #00d9ff;
-            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-
-        .send-button {
-            width: 100%;
-            padding: 15px;
-            background: #39ff14;
-            color: #000;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-            transition: all 0.3s;
-        }
-
-        .send-button:hover {
-            background: #2dd10f;
-            box-shadow: 0 0 20px rgba(57, 255, 20, 0.6);
-            transform: scale(1.02);
-        }
-
-        .messages-section {
-            background: rgba(26, 31, 58, 0.8);
-            padding: 20px;
-            border-radius: 10px;
-            border: 2px solid #00d9ff;
-            margin-top: 20px;
-            max-height: 400px;
-            overflow-y: auto;
-        }
-
-        .message {
-            background: rgba(0, 217, 255, 0.1);
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #00d9ff;
-            margin-bottom: 15px;
-        }
-
-        .message-time {
-            color: #a0aec0;
-            font-size: 12px;
-            margin-bottom: 5px;
-        }
-
-        .message-label {
-            color: #39ff14;
-            font-size: 12px;
-            font-weight: bold;
-            margin-top: 8px;
-        }
-
-        .message-text {
-            color: #ffffff;
-            margin-top: 4px;
-            word-wrap: break-word;
-        }
-
-        .encrypted-text {
-            color: #ff6b6b;
-        }
-
-        .status {
-            background: rgba(57, 255, 20, 0.2);
-            padding: 8px 12px;
-            border-radius: 5px;
-            display: inline-block;
-            margin-top: 10px;
-            font-size: 12px;
-            color: #39ff14;
-        }
-
-        .info-box {
-            background: rgba(185, 41, 255, 0.1);
-            border: 1px solid #b829ff;
-            padding: 10px;
-            border-radius: 5px;
-            margin-top: 10px;
-            font-size: 13px;
-            color: #b829ff;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sender - Messenger v1 - TP04</title>
+  <!-- Inline icon: nothing to download, so nothing can 404 when the file is opened by double-click. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A4%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .msg { padding: 0.7rem 0.9rem; margin: 0.6rem 0; background: var(--surface-2); border-radius: 8px; overflow-wrap: anywhere; }
+    .msg-meta { color: var(--muted); font-size: 0.85rem; }
+    .msg-text { white-space: pre-wrap; font-family: var(--mono); }
+    .msg-cipher { color: var(--green); }
+    .actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🔐 SECURE MESSENGER</h1>
-            <p class="subtitle">Sender Side - Encrypt & Send Messages</p>
-            <div class="user-badge">👤 You (Sender)</div>
-        </header>
+<main class="page">
+  <header class="hero">
+    <h1>Sender</h1>
+    <p class="subtitle">TP04 · encrypt here, only the ciphertext goes into the channel</p>
+  </header>
+  <noscript><p class="alert alert-error">This page needs JavaScript to work.</p></noscript>
+  <div id="storage-error"></div>
 
-        <div class="cipher-config">
-            <div class="form-group">
-                <label>🔧 Select Encryption Method:</label>
-                <select id="cipherMethod">
-                    <option value="caesar">Caesar Cipher</option>
-                    <option value="vigenere">Vigenère Cipher</option>
-                </select>
-            </div>
-
-            <div class="form-group" id="keyInputGroup">
-                <label id="keyLabel">🔑 Shift Key (1-25):</label>
-                <input type="number" id="encryptionKey" min="1" max="25" value="3" placeholder="Enter shift key">
-            </div>
-
-            <div class="info-box" id="cipherInfo">
-                Caesar Cipher: Shifts each letter by a fixed number
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label>📝 Enter Your Message:</label>
-            <textarea id="messageInput" placeholder="Type your message here..."></textarea>
-        </div>
-
-        <button class="send-button" onclick="sendMessage()">📤 ENCRYPT & SEND MESSAGE</button>
-
-        <div class="messages-section">
-            <h3 style="color: #00d9ff; margin-bottom: 15px;">📨 Sent Messages</h3>
-            <div id="messagesContainer"></div>
-        </div>
+  <section class="card" aria-labelledby="key-title">
+    <h2 id="key-title">1. Secret key (agreed with the receiver in advance)</h2>
+    <div class="field">
+      <div class="label" id="cipher-label">Cipher</div>
+      <!-- Native radio buttons: they already work with the keyboard (arrow keys) and screen readers. -->
+      <fieldset class="segmented" aria-labelledby="cipher-label">
+        <input type="radio" name="cipher" id="cipher-caesar" value="caesar" checked><label for="cipher-caesar">Caesar</label>
+        <input type="radio" name="cipher" id="cipher-vigenere" value="vigenere"><label for="cipher-vigenere">Vigenère</label>
+      </fieldset>
     </div>
+    <!-- One key field per cipher, so switching cipher never loses the other key. -->
+    <div class="field" id="caesar-key-field">
+      <label for="caesar-key">Key (shift)</label>
+      <input id="caesar-key" type="text" value="3" spellcheck="false" autocomplete="off" aria-describedby="key-notes">
+      <p class="hint">Any whole number: 3, -5, 29...</p>
+    </div>
+    <div class="field" id="vigenere-key-field" hidden>
+      <label for="vigenere-key">Keyword</label>
+      <input id="vigenere-key" type="text" value="CLE" spellcheck="false" autocomplete="off" aria-describedby="key-notes">
+      <p class="hint">Only letters count (é counts as E).</p>
+    </div>
+    <div id="key-notes" aria-live="polite"></div>
+    <p class="hint">The key is never sent: the receiver types the same key on their side.</p>
+  </section>
 
-    <script>
-        // Update UI based on cipher selection
-        document.getElementById('cipherMethod').addEventListener('change', function() {
-            const method = this.value;
-            const keyLabel = document.getElementById('keyLabel');
-            const keyInput = document.getElementById('encryptionKey');
-            const infoBox = document.getElementById('cipherInfo');
+  <form class="card" id="send-form" aria-labelledby="msg-title">
+    <h2 id="msg-title">2. Message</h2>
+    <div class="field">
+      <label for="message">Message to send</label>
+      <textarea id="message" dir="auto" rows="3" autofocus spellcheck="false" autocomplete="off"
+                placeholder="Type your message..." aria-describedby="send-hint"></textarea>
+      <p class="hint" id="send-hint">Enter sends · Shift+Enter adds a new line.</p>
+      <div id="message-notes" aria-live="polite"></div>
+    </div>
+    <div class="field">
+      <div class="label" id="preview-label">What will be written in the channel (anyone can read it)</div>
+      <div class="output" aria-labelledby="preview-label">
+        <div id="preview" class="output-text" dir="auto"></div>
+        <button type="button" class="btn copy" id="copy">Copy</button>
+      </div>
+      <span class="sr-only" id="copy-status" aria-live="polite"></span>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" id="send">Encrypt and send</button>
+      <div id="send-status" role="status"></div>
+    </div>
+  </form>
 
-            if (method === 'caesar') {
-                keyLabel.textContent = '🔑 Shift Key (1-25):';
-                keyInput.type = 'number';
-                keyInput.min = '1';
-                keyInput.max = '25';
-                keyInput.value = '3';
-                keyInput.placeholder = 'Enter shift key';
-                infoBox.textContent = 'Caesar Cipher: Shifts each letter by a fixed number';
-            } else {
-                keyLabel.textContent = '🗝️ Keyword (letters only):';
-                keyInput.type = 'text';
-                keyInput.removeAttribute('min');
-                keyInput.removeAttribute('max');
-                keyInput.value = 'KEY';
-                keyInput.placeholder = 'Enter alphabetic keyword';
-                infoBox.textContent = 'Vigenère Cipher: Uses a repeating keyword for encryption';
-            }
-        });
+  <section class="card" aria-labelledby="sent-title">
+    <h2 id="sent-title">Sent from this tab</h2>
+    <p class="hint">Kept only in this tab's memory: the plaintext is never stored anywhere.</p>
+    <div id="sent"><p class="hint">Nothing sent yet.</p></div>
+  </section>
 
-        // Caesar Cipher function
-        function caesarCipher(text, shift) {
-            let result = '';
-            shift = parseInt(shift);
+  <p class="footer">Open <a href="receiver.html" target="_blank">receiver.html</a> in another tab of the same browser
+    (Chrome or Edge) to read the messages.</p>
+</main>
 
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const code = char.charCodeAt(0);
-                    const isUpper = char === char.toUpperCase();
-                    const base = isUpper ? 65 : 97;
-                    const shifted = ((code - base + shift) % 26 + 26) % 26 + base;
-                    result += String.fromCharCode(shifted);
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+<!-- caesar.js / vigenere.js / suite.js: same files as TP03 (the ciphers of TP01 and TP02).
+     channel.js: what is stored in localStorage. All are tested with Node; this page only draws the interface. -->
+<script src="caesar.js"></script>
+<script src="vigenere.js"></script>
+<script src="suite.js"></script>
+<script src="channel.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    vigenere: $('cipher-vigenere'), caesarKey: $('caesar-key'), vigenereKey: $('vigenere-key'),
+    caesarField: $('caesar-key-field'), vigenereField: $('vigenere-key-field'),
+    keyNotes: $('key-notes'), message: $('message'), messageNotes: $('message-notes'),
+    preview: $('preview'), copy: $('copy'), copyStatus: $('copy-status'),
+    form: $('send-form'), send: $('send'), sendStatus: $('send-status'), sent: $('sent'),
+  };
+  const storage = Channel.getStorage(window);
+  let current = { output: '' }; // last encryption result, the one shown in the preview
 
-        // Vigenère Cipher function
-        function vigenereCipher(text, keyword) {
-            let result = '';
-            const key = keyword.toUpperCase();
-            let keyIndex = 0;
+  // Show a list of [level, text] notes. textContent: user text is never parsed as HTML (no XSS).
+  function showNotes(container, notes) {
+    container.replaceChildren(...notes.map(([level, text]) => {
+      const p = document.createElement('p');
+      p.className = 'alert alert-' + level;
+      p.textContent = text;
+      return p;
+    }));
+  }
 
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const isUpper = char === char.toUpperCase();
-                    const charCode = char.toUpperCase().charCodeAt(0) - 65;
-                    const keyChar = key[keyIndex % key.length].charCodeAt(0) - 65;
-                    const shifted = (charCode + keyChar) % 26;
-                    let resultChar = String.fromCharCode(shifted + 65);
-                    result += isUpper ? resultChar : resultChar.toLowerCase();
-                    keyIndex++;
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+  function setPreview(text, placeholder) {
+    if (text) { el.preview.textContent = text; return; }
+    const s = document.createElement('span');
+    s.className = 'placeholder';
+    s.textContent = placeholder;
+    el.preview.replaceChildren(s);
+  }
 
-        // Send message function
-        function sendMessage() {
-            const message = document.getElementById('messageInput').value.trim();
-            const method = document.getElementById('cipherMethod').value;
-            const key = document.getElementById('encryptionKey').value.trim();
+  function cipherName() { return el.vigenere.checked ? 'vigenere' : 'caesar'; }
 
-            // Validation
-            if (!message) {
-                alert('Please enter a message!');
-                return;
-            }
+  function render() {
+    const cipher = cipherName();
+    const keyInput = cipher === 'caesar' ? el.caesarKey : el.vigenereKey;
+    el.caesarField.hidden = cipher !== 'caesar';
+    el.vigenereField.hidden = cipher !== 'vigenere';
+    // Size first: a giant text is refused before it is encrypted or drawn (drawing it would freeze the tab).
+    const tooLong = Channel.sizeError(el.message.value);
+    current = Suite.run(cipher, tooLong ? '' : el.message.value, keyInput.value, false);
+    const sizeErr = tooLong || Channel.sizeError(current.output); // Vigenère can lengthen a text (œ -> OE)
+    if (sizeErr) current.output = '';
+    if (current.keyError) keyInput.setAttribute('aria-invalid', 'true');
+    else keyInput.removeAttribute('aria-invalid');
+    showNotes(el.keyNotes, current.keyError ? [['error', current.keyError]] : current.keyNotes);
+    showNotes(el.messageNotes, sizeErr ? [['error', sizeErr]] : current.textNotes);
+    setPreview(current.output, current.keyError ? 'Enter a valid key first.'
+      : sizeErr ? 'Shorten the message to see the ciphertext.' : 'The ciphertext appears here as you type.');
+    el.copy.disabled = !current.output;
+    // a blank message is not sent (nothing to say), but the text is sent as typed, spaces included
+    el.send.disabled = !storage || !current.output || !el.message.value.trim();
+  }
 
-            if (!key) {
-                alert('Please enter an encryption key!');
-                return;
-            }
+  function addSent(plain, msg) {
+    if (!el.sent.querySelector('.msg')) el.sent.replaceChildren();
+    const box = document.createElement('div');
+    box.className = 'msg';
+    const meta = document.createElement('div');
+    meta.className = 'msg-meta';
+    meta.textContent = new Date(msg.time).toLocaleTimeString() + ' · ' + (msg.cipher === 'caesar' ? 'Caesar' : 'Vigenère');
+    const p = document.createElement('div');
+    p.className = 'msg-text';
+    p.textContent = plain;
+    const c = document.createElement('div');
+    c.className = 'msg-text msg-cipher';
+    c.textContent = '→ ' + msg.ciphertext;
+    box.append(meta, p, c);
+    el.sent.prepend(box);
+  }
 
-            if (method === 'caesar') {
-                const shift = parseInt(key);
-                if (shift < 1 || shift > 25) {
-                    alert('Shift key must be between 1 and 25!');
-                    return;
-                }
-            } else {
-                if (!/^[A-Za-z]+$/.test(key)) {
-                    alert('Keyword must contain only letters!');
-                    return;
-                }
-            }
+  function send(event) {
+    event.preventDefault(); // the form is only there so that Enter and the button both send
+    render();
+    if (el.send.disabled) return;
+    const msg = Channel.makeMessage(cipherName(), current.output);
+    try {
+      Channel.append(storage, msg);
+    } catch (err) {
+      showNotes(el.sendStatus, [['error', err.message]]);
+      return; // NOT shown as sent: it is not in the channel
+    }
+    addSent(el.message.value, msg);
+    showNotes(el.sendStatus, [['ok', 'Sent ✓ (only the ciphertext is in the channel)']]);
+    el.message.value = '';
+    render();
+    el.message.focus();
+  }
 
-            // Encrypt message
-            let encrypted;
-            if (method === 'caesar') {
-                encrypted = caesarCipher(message, parseInt(key));
-            } else {
-                encrypted = vigenereCipher(message, key);
-            }
+  async function copyPreview() {
+    if (!current.output) return;
+    try {
+      await navigator.clipboard.writeText(current.output);
+    } catch (e) { // navigator.clipboard is missing in some browsers / file:// setups
+      const t = document.createElement('textarea');
+      t.value = current.output;
+      document.body.append(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    el.copy.textContent = 'Copied ✓';
+    el.copyStatus.textContent = 'Ciphertext copied to the clipboard';
+    setTimeout(() => { el.copy.textContent = 'Copy'; el.copyStatus.textContent = ''; }, 1500);
+  }
 
-            // Create message object
-            const messageData = {
-                original: message,
-                encrypted: encrypted,
-                method: method,
-                key: key,
-                timestamp: new Date().toLocaleTimeString()
-            };
-
-            // Display sent message
-            displayMessage(messageData);
-
-            // Store in localStorage to simulate server
-            const messages = JSON.parse(localStorage.getItem('messages') || '[]');
-            messages.push(messageData);
-            localStorage.setItem('messages', JSON.stringify(messages));
-
-            // Clear input
-            document.getElementById('messageInput').value = '';
-
-            alert('Message encrypted and sent!');
-        }
-
-        // Display message
-        function displayMessage(msg) {
-            const container = document.getElementById('messagesContainer');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message';
-            messageDiv.innerHTML = `
-                <div class="message-time">${msg.timestamp}</div>
-                <div class="message-label">📝 Original Message:</div>
-                <div class="message-text">${msg.original}</div>
-                <div class="message-label">🔐 Encrypted (${msg.method === 'caesar' ? 'Caesar, shift ' + msg.key : 'Vigenère, key "' + msg.key + '"'}):</div>
-                <div class="message-text encrypted-text">${msg.encrypted}</div>
-                <div class="status">✓ Sent to Server</div>
-            `;
-            container.insertBefore(messageDiv, container.firstChild);
-        }
-
-        // Load existing messages on page load
-        window.addEventListener('load', function() {
-            const messages = JSON.parse(localStorage.getItem('messages') || '[]');
-            messages.reverse().forEach(msg => displayMessage(msg));
-        });
-    </script>
+  if (!storage) showNotes($('storage-error'), [['error', Channel.UNAVAILABLE_MSG]]);
+  for (const input of [el.message, el.caesarKey, el.vigenereKey]) input.addEventListener('input', () => {
+    el.sendStatus.replaceChildren();
+    render();
+  });
+  for (const radio of document.querySelectorAll('input[name="cipher"]')) radio.addEventListener('change', render);
+  // Enter sends, Shift+Enter keeps the normal new line. isComposing: do not send while typing with an IME.
+  el.message.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); el.form.requestSubmit(); }
+  });
+  el.form.addEventListener('submit', send);
+  el.copy.addEventListener('click', copyPreview);
+  render();
+})();
+</script>
 </body>
 </html>

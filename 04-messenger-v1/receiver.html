@@ -1,254 +1,136 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Receiver - Secure Messenger</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        header {
-            text-align: center;
-            padding: 30px 0;
-            border-bottom: 2px solid #b829ff;
-            margin-bottom: 30px;
-        }
-
-        h1 {
-            font-family: 'Courier New', monospace;
-            font-size: 32px;
-            color: #b829ff;
-            text-shadow: 0 0 10px rgba(184, 41, 255, 0.5);
-        }
-
-        .subtitle {
-            color: #39ff14;
-            font-size: 14px;
-            margin-top: 10px;
-        }
-
-        .user-badge {
-            display: inline-block;
-            background: #b829ff;
-            color: #000;
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-weight: bold;
-            margin: 20px 0;
-        }
-
-        .refresh-button {
-            width: 100%;
-            padding: 15px;
-            background: #00d9ff;
-            color: #000;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            text-transform: uppercase;
-            transition: all 0.3s;
-            margin-bottom: 20px;
-        }
-
-        .refresh-button:hover {
-            background: #00b8d4;
-            box-shadow: 0 0 20px rgba(0, 217, 255, 0.6);
-            transform: scale(1.02);
-        }
-
-        .messages-section {
-            background: rgba(26, 31, 58, 0.8);
-            padding: 20px;
-            border-radius: 10px;
-            border: 2px solid #b829ff;
-            max-height: 600px;
-            overflow-y: auto;
-        }
-
-        .message {
-            background: rgba(184, 41, 255, 0.1);
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #b829ff;
-            margin-bottom: 15px;
-        }
-
-        .message-time {
-            color: #a0aec0;
-            font-size: 12px;
-            margin-bottom: 5px;
-        }
-
-        .message-label {
-            color: #00d9ff;
-            font-size: 12px;
-            font-weight: bold;
-            margin-top: 8px;
-        }
-
-        .message-text {
-            color: #ffffff;
-            margin-top: 4px;
-            word-wrap: break-word;
-        }
-
-        .encrypted-text {
-            color: #ff6b6b;
-        }
-
-        .decrypted-text {
-            color: #39ff14;
-        }
-
-        .status {
-            background: rgba(57, 255, 20, 0.2);
-            padding: 8px 12px;
-            border-radius: 5px;
-            display: inline-block;
-            margin-top: 10px;
-            font-size: 12px;
-            color: #39ff14;
-        }
-
-        .no-messages {
-            text-align: center;
-            color: #a0aec0;
-            padding: 40px;
-            font-size: 16px;
-        }
-
-        .cipher-badge {
-            display: inline-block;
-            background: rgba(0, 217, 255, 0.2);
-            padding: 4px 10px;
-            border-radius: 4px;
-            font-size: 11px;
-            color: #00d9ff;
-            margin-top: 5px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receiver - Messenger v1 - TP04</title>
+  <!-- Inline icon: nothing to download, so nothing can 404 when the file is opened by double-click. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%A5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .msg { padding: 0.7rem 0.9rem; margin: 0.6rem 0; background: var(--surface-2); border-radius: 8px; overflow-wrap: anywhere; }
+    .msg-meta { color: var(--muted); font-size: 0.85rem; }
+    .msg-label { color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem; }
+    .msg-text { white-space: pre-wrap; font-family: var(--mono); }
+    .msg-cipher { color: var(--purple); }
+    .msg-plain { color: var(--green); }
+    .channel-head { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>🔐 SECURE MESSENGER</h1>
-            <p class="subtitle">Receiver Side - Receive & Decrypt Messages</p>
-            <div class="user-badge">👥 You (Receiver)</div>
-        </header>
+<main class="page">
+  <header class="hero">
+    <h1>Receiver</h1>
+    <p class="subtitle">TP04 · read the channel, decrypt with your own copy of the key</p>
+  </header>
+  <noscript><p class="alert alert-error">This page needs JavaScript to work.</p></noscript>
+  <div id="storage-error"></div>
 
-        <button class="refresh-button" onclick="checkMessages()">🔄 CHECK FOR NEW MESSAGES</button>
-
-        <div class="messages-section">
-            <h3 style="color: #b829ff; margin-bottom: 15px;">📬 Received Messages</h3>
-            <div id="messagesContainer">
-                <div class="no-messages">No messages yet. Click "Check for New Messages" to receive.</div>
-            </div>
-        </div>
+  <section class="card" aria-labelledby="key-title">
+    <h2 id="key-title">Your secret keys (the same as the sender's)</h2>
+    <div class="row">
+      <div class="field">
+        <label for="caesar-key">Caesar key (shift)</label>
+        <input id="caesar-key" type="text" value="3" spellcheck="false" autocomplete="off" aria-describedby="caesar-notes">
+        <div id="caesar-notes" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="vigenere-key">Vigenère keyword</label>
+        <input id="vigenere-key" type="text" value="CLE" spellcheck="false" autocomplete="off" aria-describedby="vigenere-notes">
+        <div id="vigenere-notes" aria-live="polite"></div>
+      </div>
     </div>
+    <p class="hint">The key is not in the channel: it was agreed in advance. Change one to see what a reader with
+      the wrong key gets.</p>
+  </section>
 
-    <script>
-        // Caesar Cipher decryption
-        function caesarDecipher(text, shift) {
-            let result = '';
-            shift = parseInt(shift);
+  <section class="card" aria-labelledby="channel-title">
+    <div class="channel-head">
+      <h2 id="channel-title">Channel</h2>
+      <button type="button" class="btn" id="clear">Clear the channel</button>
+    </div>
+    <p class="hint" id="channel-status" role="status"></p>
+    <div id="channel-notes"></div>
+    <div id="messages"></div>
+  </section>
 
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const code = char.charCodeAt(0);
-                    const isUpper = char === char.toUpperCase();
-                    const base = isUpper ? 65 : 97;
-                    const shifted = ((code - base - shift) % 26 + 26) % 26 + base;
-                    result += String.fromCharCode(shifted);
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+  <p class="footer">Messages come from <a href="sender.html" target="_blank">sender.html</a> opened in another tab of
+    the same browser (Chrome or Edge). The list updates by itself.</p>
+</main>
 
-        // Vigenère Cipher decryption
-        function vigenereDecipher(text, keyword) {
-            let result = '';
-            const key = keyword.toUpperCase();
-            let keyIndex = 0;
+<!-- caesar.js / vigenere.js / suite.js: same files as TP03 (the ciphers of TP01 and TP02).
+     channel.js: what is stored in localStorage. All are tested with Node; this page only draws the interface. -->
+<script src="caesar.js"></script>
+<script src="vigenere.js"></script>
+<script src="suite.js"></script>
+<script src="channel.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const keys = { caesar: $('caesar-key'), vigenere: $('vigenere-key') };
+  const keyNotes = { caesar: $('caesar-notes'), vigenere: $('vigenere-notes') };
+  const storage = Channel.getStorage(window);
 
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const isUpper = char === char.toUpperCase();
-                    const charCode = char.toUpperCase().charCodeAt(0) - 65;
-                    const keyChar = key[keyIndex % key.length].charCodeAt(0) - 65;
-                    const shifted = (charCode - keyChar + 26) % 26;
-                    let resultChar = String.fromCharCode(shifted + 65);
-                    result += isUpper ? resultChar : resultChar.toLowerCase();
-                    keyIndex++;
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+  // textContent everywhere: a message is shown as text, never parsed as HTML (no XSS).
+  function showNotes(container, notes) {
+    container.replaceChildren(...notes.map(([level, text]) => {
+      const p = document.createElement('p');
+      p.className = 'alert alert-' + level;
+      p.textContent = text;
+      return p;
+    }));
+  }
 
-        // Check for new messages
-        function checkMessages() {
-            const messages = JSON.parse(localStorage.getItem('messages') || '[]');
-            const container = document.getElementById('messagesContainer');
+  function line(className, text) {
+    const d = document.createElement('div');
+    d.className = className;
+    d.textContent = text;
+    return d;
+  }
 
-            if (messages.length === 0) {
-                container.innerHTML = '<div class="no-messages">No messages yet. Waiting for sender...</div>';
-                return;
-            }
+  function render() {
+    // Check both keys first (the messages may use either cipher).
+    for (const cipher of ['caesar', 'vigenere']) {
+      const r = Suite.run(cipher, '', keys[cipher].value, true);
+      if (r.keyError) keys[cipher].setAttribute('aria-invalid', 'true');
+      else keys[cipher].removeAttribute('aria-invalid');
+      showNotes(keyNotes[cipher], r.keyError ? [['error', r.keyError]] : []);
+    }
+    if (!storage) return;
 
-            container.innerHTML = '';
+    const ch = Channel.read(storage);
+    const notes = [];
+    if (ch.broken) notes.push(['warn', 'The channel content is not valid (edited by hand?). Clear it to start again.']);
+    if (ch.skipped) notes.push(['warn', ch.skipped + ' entr' + (ch.skipped > 1 ? 'ies are' : 'y is') +
+                                ' not a valid message and ' + (ch.skipped > 1 ? 'were' : 'was') + ' ignored.']);
+    showNotes($('channel-notes'), notes);
+    $('channel-status').textContent = ch.messages.length
+      ? ch.messages.length + ' message' + (ch.messages.length > 1 ? 's' : '') + ' in the channel · updates live'
+      : 'No messages yet: write one on the sender page.';
 
-            messages.reverse().forEach(msg => {
-                // Decrypt the message
-                let decrypted;
-                if (msg.method === 'caesar') {
-                    decrypted = caesarDecipher(msg.encrypted, msg.key);
-                } else {
-                    decrypted = vigenereDecipher(msg.encrypted, msg.key);
-                }
+    // Newest first. Each message: what anyone can read, then what YOUR key gives.
+    $('messages').replaceChildren(...ch.messages.slice().reverse().map((m) => {
+      const box = document.createElement('div');
+      box.className = 'msg';
+      box.append(line('msg-meta', new Date(m.time).toLocaleTimeString() + ' · ' + (m.cipher === 'caesar' ? 'Caesar' : 'Vigenère')));
+      box.append(line('msg-label', 'In the channel (anyone can read this):'));
+      box.append(line('msg-text msg-cipher', m.ciphertext));
+      const r = Suite.run(m.cipher, m.ciphertext, keys[m.cipher].value, true);
+      box.append(line('msg-label', 'Decrypted with your key:'));
+      box.append(r.keyError ? line('msg-text', '(enter a valid key above)') : line('msg-text msg-plain', r.output));
+      return box;
+    }));
+  }
 
-                // Display message
-                const messageDiv = document.createElement('div');
-                messageDiv.className = 'message';
-                messageDiv.innerHTML = `
-                    <div class="message-time">${msg.timestamp}</div>
-                    <div class="cipher-badge">${msg.method === 'caesar' ? '🔄 Caesar Cipher' : '🔑 Vigenère Cipher'} | Key: ${msg.key}</div>
-                    <div class="message-label">📨 Encrypted Message Received:</div>
-                    <div class="message-text encrypted-text">${msg.encrypted}</div>
-                    <div class="message-label">🔓 Decrypted Message:</div>
-                    <div class="message-text decrypted-text">${decrypted}</div>
-                    <div class="status">✓ Decrypted Successfully</div>
-                `;
-                container.appendChild(messageDiv);
-            });
-        }
-
-        // Auto-check for messages every 3 seconds
-        setInterval(checkMessages, 3000);
-
-        // Initial check on page load
-        window.addEventListener('load', checkMessages);
-    </script>
+  if (!storage) showNotes($('storage-error'), [['error', Channel.UNAVAILABLE_MSG]]);
+  // The browser fires "storage" in the OTHER tabs when localStorage changes: no need to poll every 3 s.
+  window.addEventListener('storage', (e) => { if (e.key === Channel.STORAGE_KEY || e.key === null) render(); });
+  keys.caesar.addEventListener('input', render);
+  keys.vigenere.addEventListener('input', render);
+  $('clear').addEventListener('click', () => { if (storage) Channel.clear(storage); render(); });
+  render();
+})();
+</script>
 </body>
 </html>
