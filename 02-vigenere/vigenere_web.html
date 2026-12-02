@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔑 Vigenère Cipher Tool</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --bg-card: rgba(26, 31, 58, 0.8);
+            --neon-cyan: #00d9ff;
+            --neon-green: #39ff14;
+            --neon-purple: #b829ff;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --border-glow: rgba(0, 217, 255, 0.3);
+            --encrypt-color: #39ff14;
+            --decrypt-color: #00d9ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 1s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-green), var(--neon-purple));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        
+        .lock-icon {
+            font-size: 2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+        #vigenereMessageInput {
+            height: 120px;
+            border-color: var(--neon-cyan);
+            border-width: 2px;
+        }
+        
+        #vigenereKeyInput {
+            height: 40px;
+            border-color: var(--neon-green);
+            border-width: 2px;
+        }
+        
+        .output-box {
+            height: 100px;
+            border-color: var(--neon-purple);
+            border-width: 2px;
+        }
+        
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 
+                0 0 0 2px rgba(0, 217, 255, 0.2),
+                0 0 20px rgba(0, 217, 255, 0.4);
+            background: rgba(0, 0, 0, 0.6);
+        }
+        
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--text-secondary);
+        }
+        
+
+        
+        .button-group {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 1.2rem 2rem;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-encrypt {
+            background: linear-gradient(45deg, rgba(57, 255, 20, 0.1), rgba(57, 255, 20, 0.2));
+            border: 2px solid var(--encrypt-color);
+            color: var(--encrypt-color);
+        }
+        
+        .btn-encrypt:hover {
+            background: var(--encrypt-color);
+            color: #000;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn-decrypt {
+            background: linear-gradient(45deg, rgba(0, 217, 255, 0.1), rgba(0, 217, 255, 0.2));
+            border: 2px solid var(--decrypt-color);
+            color: var(--decrypt-color);
+        }
+        
+        .btn-decrypt:hover {
+            background: var(--decrypt-color);
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .output-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        
+        .output-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .output-label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--neon-purple);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+        }
+        
+        .output-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--neon-purple);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: var(--text-primary);
+            min-height: 80px;
+            word-break: break-all;
+            position: relative;
+            box-shadow: 0 0 20px rgba(184, 41, 255, 0.3);
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--neon-purple);
+            color: #000;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background: var(--text-primary);
+            transform: scale(1.05);
+        }
+        
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff4444;
+            color: #ff6666;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(0, 217, 255, 0.2);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .processing {
+            position: relative;
+        }
+        
+        .processing::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 1rem;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Screen management */
+        .screen {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .input-row {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .shift-input {
+                flex: 1;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Vigenère Cipher Tool -->
+        <div id="vigenereScreen" class="screen active">
+            <header class="header">
+                <div class="lock-icon">🔑</div>
+                <h1>🔑 Vigenère Cipher Tool</h1>
+                <p class="subtitle">Polyalphabetic Keyword-Based Encryption</p>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: 1rem; line-height: 1.6;">Uses a repeating keyword to shift letters - each letter in your message is shifted by the corresponding letter in the keyword, creating a stronger encryption than simple substitution ciphers.</p>
+            </header>
+            
+            <div class="card">
+                <div id="vigenereErrorContainer"></div>
+                
+                <form id="vigenereForm">
+                    <div class="form-group">
+                        <label for="vigenereMessageInput" class="form-label">📝 Enter Your Message:</label>
+                        <textarea 
+                            id="vigenereMessageInput" 
+                            class="form-textarea" 
+                            placeholder="Type your message here..."
+                            style="height: 120px;"
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="vigenereKeyInput" class="form-label">🗝️ Keyword (letters only):</label>
+                        <input 
+                            type="text" 
+                            id="vigenereKeyInput" 
+                            class="form-input" 
+                            placeholder="Enter alphabetic keyword (e.g., SECRET)"
+                            pattern="[a-zA-Z]+"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" id="vigenereEncryptBtn" class="btn btn-encrypt">
+                            🔐 ENCRYPT
+                        </button>
+                        <button type="button" id="vigenereDecryptBtn" class="btn btn-decrypt">
+                            🔓 DECRYPT
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="vigenereOutputSection" class="output-section">
+                    <div class="output-label">📤 Result:</div>
+                    <div class="output-box">
+                        <button class="copy-btn" id="vigenereCopyBtn" title="Copy to clipboard">📋</button>
+                        <div id="vigenereOutputText"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <footer class="footer">
+                <p><strong>Vigenère Cipher</strong> • Invented by Blaise de Vigenère in 1586 • Known as "le chiffre indéchiffrable" (the indecipherable cipher)</p>
+            </footer>
+        </div>
+    </div>
+    
+    <script>
+        class VigenereCipherTool {
+            constructor() {
+                // Vigenère cipher elements
+                this.messageInput = document.getElementById('vigenereMessageInput');
+                this.keyInput = document.getElementById('vigenereKeyInput');
+                this.encryptBtn = document.getElementById('vigenereEncryptBtn');
+                this.decryptBtn = document.getElementById('vigenereDecryptBtn');
+                this.outputSection = document.getElementById('vigenereOutputSection');
+                this.outputText = document.getElementById('vigenereOutputText');
+                this.copyBtn = document.getElementById('vigenereCopyBtn');
+                this.errorContainer = document.getElementById('vigenereErrorContainer');
+                
+                this.initEventListeners();
+            }
+            
+            initEventListeners() {
+                // Vigenère cipher events
+                this.encryptBtn.addEventListener('click', () => this.handleEncrypt());
+                this.decryptBtn.addEventListener('click', () => this.handleDecrypt());
+                this.copyBtn.addEventListener('click', () => this.copyToClipboard(this.outputText));
+                
+                // Clear output when inputs change
+                this.messageInput.addEventListener('input', () => this.hideOutput());
+                this.keyInput.addEventListener('input', () => this.hideOutput());
+                
+                // Key validation - real-time filtering
+                this.keyInput.addEventListener('input', (e) => {
+                    const originalValue = e.target.value;
+                    const filteredValue = originalValue.replace(/[^a-zA-Z]/g, '');
+                    if (originalValue !== filteredValue) {
+                        e.target.value = filteredValue;
+                        // Show brief feedback for invalid characters
+                        if (originalValue.length > filteredValue.length) {
+                            this.showError('Keyword must contain only letters (no numbers or symbols)!');
+                            setTimeout(() => this.clearError(), 2000);
+                        }
+                    }
+                });
+            }
+            
+            validateInputs() {
+                const message = this.messageInput.value.trim();
+                const key = this.keyInput.value.trim();
+                
+                if (!message) {
+                    throw new Error('Please enter a message to encrypt/decrypt!');
+                }
+                
+                if (!key) {
+                    throw new Error('Please enter a keyword!');
+                }
+                
+                if (key.length === 0) {
+                    throw new Error('Keyword cannot be empty.');
+                }
+                
+                if (!/^[a-zA-Z]+$/.test(key)) {
+                    throw new Error('Keyword must contain only letters (no numbers or symbols)!');
+                }
+                
+                if (key.length > 50) {
+                    throw new Error('Keyword is too long. Please use a keyword with 50 characters or fewer.');
+                }
+                
+                return { message, key };
+            }
+            
+            async handleEncrypt() {
+                try {
+                    this.clearError();
+                    this.setButtonProcessing(this.encryptBtn, true);
+                    
+                    const { message, key } = this.validateInputs();
+                    
+                    // Add processing delay for visual feedback
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    const encrypted = this.vigenereCipher(message, key, 'encrypt');
+                    this.showOutput(encrypted);
+                    
+                } catch (error) {
+                    this.showError(error.message);
+                } finally {
+                    this.setButtonProcessing(this.encryptBtn, false);
+                }
+            }
+            
+            async handleDecrypt() {
+                try {
+                    this.clearError();
+                    this.setButtonProcessing(this.decryptBtn, true);
+                    
+                    const { message, key } = this.validateInputs();
+                    
+                    // Add processing delay for visual feedback
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    const decrypted = this.vigenereCipher(message, key, 'decrypt');
+                    this.showOutput(decrypted);
+                    
+                } catch (error) {
+                    this.showError(error.message);
+                } finally {
+                    this.setButtonProcessing(this.decryptBtn, false);
+                }
+            }
+            
+            setButtonProcessing(button, isProcessing) {
+                if (isProcessing) {
+                    button.classList.add('processing');
+                    button.disabled = true;
+                } else {
+                    button.classList.remove('processing');
+                    button.disabled = false;
+                }
+            }
+            
+            vigenereCipher(text, keyword, mode) {
+                let result = '';
+                const key = keyword.toUpperCase();
+                let keyIndex = 0;
+                
+                for (let i = 0; i < text.length; i++) {
+                    const char = text[i];
+                    
+                    if (char.match(/[a-zA-Z]/)) {
+                        const isUpper = char === char.toUpperCase();
+                        const charCode = char.toUpperCase().charCodeAt(0) - 65;
+                        const keyChar = key[keyIndex % key.length].charCodeAt(0) - 65;
+                        
+                        let shifted;
+                        if (mode === 'encrypt') {
+                            // E_i = (P_i + K_i) mod 26
+                            shifted = (charCode + keyChar) % 26;
+                        } else { // decrypt
+                            // D_i = (E_i - K_i + 26) mod 26
+                            shifted = (charCode - keyChar + 26) % 26;
+                        }
+                        
+                        let resultChar = String.fromCharCode(shifted + 65);
+                        result += isUpper ? resultChar : resultChar.toLowerCase();
+                        keyIndex++;
+                    } else {
+                        // Non-alphabetic characters remain unchanged
+                        result += char;
+                    }
+                }
+                
+                return result;
+            }
+            
+            showOutput(text) {
+                this.outputText.textContent = text;
+                this.outputSection.classList.add('show');
+            }
+            
+            hideOutput() {
+                this.outputSection.classList.remove('show');
+            }
+            
+            showError(message) {
+                const errorHtml = `
+                    <div class="error-message">
+                        ⚠️ ${message}
+                    </div>
+                `;
+                
+                this.errorContainer.innerHTML = errorHtml;
+                setTimeout(() => this.clearError(), 5000);
+            }
+            
+            clearError() {
+                this.errorContainer.innerHTML = '';
+            }
+            
+            async copyToClipboard(outputElement) {
+                const text = outputElement.textContent;
+                if (!text) return;
+                
+                const copyButton = outputElement.parentElement.querySelector('.copy-btn');
+                
+                try {
+                    await navigator.clipboard.writeText(text);
+                    
+                    // Visual feedback
+                    const originalText = copyButton.textContent;
+                    copyButton.textContent = '✅';
+                    copyButton.style.background = '#39ff14';
+                    
+                    setTimeout(() => {
+                        copyButton.textContent = originalText;
+                        copyButton.style.background = '';
+                    }, 1000);
+                    
+                } catch (err) {
+                    // Fallback for older browsers
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    
+                    copyButton.textContent = '✅';
+                    setTimeout(() => {
+                        copyButton.textContent = '📋';
+                    }, 1000);
+                }
+            }
+        }
+        
+        // Test the Vigenère cipher implementation
+        function runTests() {
+            console.log('Testing Vigenère Cipher Implementation...');
+            
+            const tool = new VigenereCipherTool();
+            
+            // Test case 1: "HELLO" + "KEY" = "RIJVS"
+            const test1 = tool.vigenereCipher('HELLO', 'KEY', 'encrypt');
+            console.log('Test 1 - Encrypt "HELLO" with key "KEY":', test1);
+            console.log('Expected: "RIJVS", Got:', test1);
+            
+            const test1Decrypt = tool.vigenereCipher(test1, 'KEY', 'decrypt');
+            console.log('Test 1 - Decrypt:', test1Decrypt);
+            console.log('Expected: "HELLO", Got:', test1Decrypt);
+            
+            // Test case 2: Mixed case with spaces
+            const test2 = tool.vigenereCipher('Attack at dawn', 'LEMON', 'encrypt');
+            console.log('Test 2 - Encrypt "Attack at dawn" with key "LEMON":', test2);
+            
+            const test2Decrypt = tool.vigenereCipher(test2, 'LEMON', 'decrypt');
+            console.log('Test 2 - Decrypt:', test2Decrypt);
+            console.log('Expected: "Attack at dawn", Got:', test2Decrypt);
+            
+            // Test case 3: Preserving case and special characters
+            const test3 = tool.vigenereCipher('Hello, World! 123', 'SECRET', 'encrypt');
+            console.log('Test 3 - Mixed content:', test3);
+            const test3Decrypt = tool.vigenereCipher(test3, 'SECRET', 'decrypt');
+            console.log('Test 3 - Decrypt back:', test3Decrypt);
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new VigenereCipherTool();
+            
+            // Run tests in development mode
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                setTimeout(runTests, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
