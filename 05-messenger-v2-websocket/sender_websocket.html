@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha chat  </title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/messengerV2/alpha_chat_logo (2).png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #00d9ff;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-family: 'Courier New', monospace;
+            font-size: 32px;
+            color: #00d9ff;
+            text-shadow: 0 0 10px rgba(0, 217, 255, 0.5);
+        }
+
+        .subtitle {
+            color: #39ff14;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .user-badge {
+            display: inline-block;
+            background: #00d9ff;
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .connected {
+            background: rgba(57, 255, 20, 0.2);
+            color: #39ff14;
+        }
+
+        .disconnected {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        .cipher-config {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #39ff14;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #00d9ff;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #1a1f3a;
+            border: 2px solid #39ff14;
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #00d9ff;
+            box-shadow: 0 0 10px rgba(0, 217, 255, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .send-button {
+            width: 100%;
+            padding: 15px;
+            background: #39ff14;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .send-button:hover:not(:disabled) {
+            background: #2dd10f;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.6);
+            transform: scale(1.02);
+        }
+
+        .send-button:disabled {
+            background: #4a5568;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .messages-section {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00d9ff;
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .message {
+            background: rgba(0, 217, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #00d9ff;
+            margin-bottom: 15px;
+        }
+
+        .message-time {
+            color: #a0aec0;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .message-label {
+            color: #39ff14;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .message-text {
+            color: #ffffff;
+            margin-top: 4px;
+            word-wrap: break-word;
+        }
+
+        .encrypted-text {
+            color: #ff6b6b;
+        }
+
+        .status {
+            background: rgba(57, 255, 20, 0.2);
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #39ff14;
+        }
+
+        .info-box {
+            background: rgba(185, 41, 255, 0.1);
+            border: 1px solid #b829ff;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #b829ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 SECURE MESSENGER</h1>
+            <p class="subtitle">Sender Side - Encrypt & Send Messages via WebSocket</p>
+            <div class="user-badge">👤 You (Sender)</div>
+            <div class="connection-status disconnected" id="connectionStatus">⚠ Disconnected</div>
+        </header>
+
+        <div class="cipher-config">
+            <div class="form-group">
+                <label>🔧 Select Encryption Method:</label>
+                <select id="cipherMethod">
+                    <option value="caesar">Caesar Cipher</option>
+                    <option value="vigenere">Vigenère Cipher</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="keyInputGroup">
+                <label id="keyLabel">🔑 Shift Key (1-25):</label>
+                <input type="number" id="encryptionKey" min="1" max="25" value="3" placeholder="Enter shift key">
+            </div>
+
+            <div class="info-box" id="cipherInfo">
+                Caesar Cipher: Shifts each letter by a fixed number
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>📝 Enter Your Message:</label>
+            <textarea id="messageInput" placeholder="Type your message here..."></textarea>
+        </div>
+
+        <button class="send-button" id="sendButton" onclick="sendMessage()" disabled>
+            📤 ENCRYPT & SEND MESSAGE (Connecting...)
+        </button>
+
+        <div class="messages-section">
+            <h3 style="color: #00d9ff; margin-bottom: 15px;">📨 Sent Messages</h3>
+            <div id="messagesContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let isConnected = false;
+
+        // WebSocket connection
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:8762');
+
+            ws.onopen = function() {
+                console.log('✓ Connected to server');
+                isConnected = true;
+                updateConnectionStatus(true);
+                document.getElementById('sendButton').disabled = false;
+                document.getElementById('sendButton').textContent = '📤 ENCRYPT & SEND MESSAGE';
+            };
+
+            ws.onmessage = function(event) {
+                console.log('Message from server:', event.data);
+                const data = JSON.parse(event.data);
+                if (data.type === 'connection') {
+                    console.log('Server says:', data.message);
+                }
+            };
+
+            ws.onerror = function(error) {
+                console.error('WebSocket error:', error);
+                updateConnectionStatus(false);
+            };
+
+            ws.onclose = function() {
+                console.log('✗ Disconnected from server');
+                isConnected = false;
+                updateConnectionStatus(false);
+                document.getElementById('sendButton').disabled = true;
+                document.getElementById('sendButton').textContent = '📤 DISCONNECTED - Cannot Send';
+
+                // Try to reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        // Update connection status UI
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            if (connected) {
+                statusEl.className = 'connection-status connected';
+                statusEl.textContent = '✓ Connected to Server';
+            } else {
+                statusEl.className = 'connection-status disconnected';
+                statusEl.textContent = '⚠ Disconnected';
+            }
+        }
+
+        // Update UI based on cipher selection
+        document.getElementById('cipherMethod').addEventListener('change', function() {
+            const method = this.value;
+            const keyLabel = document.getElementById('keyLabel');
+            const keyInput = document.getElementById('encryptionKey');
+            const infoBox = document.getElementById('cipherInfo');
+
+            if (method === 'caesar') {
+                keyLabel.textContent = '🔑 Shift Key (1-25):';
+                keyInput.type = 'number';
+                keyInput.min = '1';
+                keyInput.max = '25';
+                keyInput.value = '3';
+                keyInput.placeholder = 'Enter shift key';
+                infoBox.textContent = 'Caesar Cipher: Shifts each letter by a fixed number';
+            } else {
+                keyLabel.textContent = '🗝️ Keyword (letters only):';
+                keyInput.type = 'text';
+                keyInput.removeAttribute('min');
+                keyInput.removeAttribute('max');
+                keyInput.value = 'KEY';
+                keyInput.placeholder = 'Enter alphabetic keyword';
+                infoBox.textContent = 'Vigenère Cipher: Uses a repeating keyword for encryption';
+            }
+        });
+
+        // Caesar Cipher function
+        function caesarCipher(text, shift) {
+            let result = '';
+            shift = parseInt(shift);
+
+            for (let char of text) {
+                if (char.match(/[a-z]/i)) {
+                    const code = char.charCodeAt(0);
+                    const isUpper = char === char.toUpperCase();
+                    const base = isUpper ? 65 : 97;
+                    const shifted = ((code - base + shift) % 26 + 26) % 26 + base;
+                    result += String.fromCharCode(shifted);
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        // Vigenère Cipher function
+        function vigenereCipher(text, keyword) {
+            let result = '';
+            const key = keyword.toUpperCase();
+            let keyIndex = 0;
+
+            for (let char of text) {
+                if (char.match(/[a-z]/i)) {
+                    const isUpper = char === char.toUpperCase();
+                    const charCode = char.toUpperCase().charCodeAt(0) - 65;
+                    const keyChar = key[keyIndex % key.length].charCodeAt(0) - 65;
+                    const shifted = (charCode + keyChar) % 26;
+                    let resultChar = String.fromCharCode(shifted + 65);
+                    result += isUpper ? resultChar : resultChar.toLowerCase();
+                    keyIndex++;
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        // Send message function
+        function sendMessage() {
+            if (!isConnected) {
+                alert('Not connected to server!');
+                return;
+            }
+
+            const message = document.getElementById('messageInput').value.trim();
+            const method = document.getElementById('cipherMethod').value;
+            const key = document.getElementById('encryptionKey').value.trim();
+
+            // Validation
+            if (!message) {
+                alert('Please enter a message!');
+                return;
+            }
+
+            if (!key) {
+                alert('Please enter an encryption key!');
+                return;
+            }
+
+            if (method === 'caesar') {
+                const shift = parseInt(key);
+                if (shift < 1 || shift > 25) {
+                    alert('Shift key must be between 1 and 25!');
+                    return;
+                }
+            } else {
+                if (!/^[A-Za-z]+$/.test(key)) {
+                    alert('Keyword must contain only letters!');
+                    return;
+                }
+            }
+
+            // Encrypt message
+            let encrypted;
+            if (method === 'caesar') {
+                encrypted = caesarCipher(message, parseInt(key));
+            } else {
+                encrypted = vigenereCipher(message, key);
+            }
+
+            // Create message object
+            const messageData = {
+                type: 'encrypted_message',
+                original: message,
+                encrypted: encrypted,
+                method: method,
+                key: key,
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            // Send to server via WebSocket
+            ws.send(JSON.stringify(messageData));
+
+            // Display sent message
+            displayMessage(messageData);
+
+            // Clear input
+            document.getElementById('messageInput').value = '';
+
+            console.log('✓ Message sent to server');
+        }
+
+        // Display message
+        function displayMessage(msg) {
+            const container = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.innerHTML = `
+                <div class="message-time">${msg.timestamp}</div>
+                <div class="message-label">📝 Original Message:</div>
+                <div class="message-text">${msg.original}</div>
+                <div class="message-label">🔐 Encrypted (${msg.method === 'caesar' ? 'Caesar, shift ' + msg.key : 'Vigenère, key "' + msg.key + '"'}):</div>
+                <div class="message-text encrypted-text">${msg.encrypted}</div>
+                <div class="status">✓ Sent via WebSocket</div>
+            `;
+            container.insertBefore(messageDiv, container.firstChild);
+        }
+
+        // Connect when page loads
+        window.addEventListener('load', function() {
+            connectWebSocket();
+        });
+    </script>
+</body>
+</html>
