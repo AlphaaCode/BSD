@@ -1,652 +1,224 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Caesar Cipher Tool - Cybersecurity Suite</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="/cyber-security.png">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
-        
-        :root {
-            --bg-primary: #0a0e27;
-            --bg-secondary: #1a1f3a;
-            --bg-card: rgba(26, 31, 58, 0.8);
-            --neon-cyan: #00d9ff;
-            --neon-green: #39ff14;
-            --neon-purple: #b829ff;
-            --text-primary: #ffffff;
-            --text-secondary: #a0aec0;
-            --border-glow: rgba(0, 217, 255, 0.3);
-            --encrypt-color: #39ff14;
-            --decrypt-color: #00d9ff;
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Rajdhani', sans-serif;
-            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
-            min-height: 100vh;
-            color: var(--text-primary);
-            overflow-x: hidden;
-            position: relative;
-        }
-        
-        /* Animated background grid */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
-            background-size: 50px 50px;
-            animation: gridMove 20s linear infinite;
-            pointer-events: none;
-            z-index: -1;
-        }
-        
-        @keyframes gridMove {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(50px, 50px); }
-        }
-        
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 2rem;
-            position: relative;
-            z-index: 1;
-        }
-        
-        .header {
-            text-align: center;
-            margin-bottom: 3rem;
-            animation: slideDown 1s ease-out;
-        }
-        
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .header h1 {
-            font-family: 'Orbitron', monospace;
-            font-size: 3rem;
-            font-weight: 900;
-            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-green), var(--neon-purple));
-            background-size: 200% 200%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: gradientShift 3s ease-in-out infinite;
-            text-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
-            margin-bottom: 0.5rem;
-        }
-        
-        @keyframes gradientShift {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-        
-        .header .subtitle {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            font-weight: 400;
-        }
-        
-        .lock-icon {
-            font-size: 2rem;
-            color: var(--neon-cyan);
-            margin-bottom: 1rem;
-            animation: pulse 2s infinite;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.7; transform: scale(1.1); }
-        }
-        
-        .card {
-            background: var(--bg-card);
-            border-radius: 15px;
-            padding: 2.5rem;
-            box-shadow: 
-                0 8px 32px rgba(0, 0, 0, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(0, 217, 255, 0.2);
-            backdrop-filter: blur(10px);
-            animation: fadeInUp 1s ease-out 0.3s both;
-        }
-        
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        .form-group {
-            margin-bottom: 2rem;
-        }
-        
-        .form-label {
-            display: block;
-            margin-bottom: 0.8rem;
-            font-weight: 600;
-            font-size: 1.1rem;
-            color: var(--neon-cyan);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        
-        .form-input, .form-textarea {
-            width: 100%;
-            padding: 1rem 1.5rem;
-            background: rgba(0, 0, 0, 0.4);
-            border: 2px solid rgba(0, 217, 255, 0.3);
-            border-radius: 8px;
-            color: var(--text-primary);
-            font-size: 1rem;
-            font-family: 'Rajdhani', sans-serif;
-            transition: all 0.3s ease;
-        }
-        
-        .form-textarea {
-            min-height: 120px;
-            resize: vertical;
-            font-family: 'Courier New', monospace;
-        }
-        
-        .form-input:focus, .form-textarea:focus {
-            outline: none;
-            border-color: var(--neon-cyan);
-            box-shadow: 
-                0 0 0 2px rgba(0, 217, 255, 0.2),
-                0 0 20px rgba(0, 217, 255, 0.4);
-            background: rgba(0, 0, 0, 0.6);
-        }
-        
-        .form-input::placeholder, .form-textarea::placeholder {
-            color: var(--text-secondary);
-        }
-        
-        .input-row {
-            display: flex;
-            gap: 2rem;
-            align-items: end;
-        }
-        
-        .shift-input {
-            flex: 0 0 200px;
-        }
-        
-        .button-group {
-            display: flex;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        
-        .btn {
-            flex: 1;
-            padding: 1.2rem 2rem;
-            border: none;
-            border-radius: 8px;
-            font-family: 'Orbitron', monospace;
-            font-size: 1.1rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            background: transparent;
-        }
-        
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-            transition: left 0.6s;
-        }
-        
-        .btn:hover::before {
-            left: 100%;
-        }
-        
-        .btn-encrypt {
-            background: linear-gradient(45deg, rgba(57, 255, 20, 0.1), rgba(57, 255, 20, 0.2));
-            border: 2px solid var(--encrypt-color);
-            color: var(--encrypt-color);
-        }
-        
-        .btn-encrypt:hover {
-            background: var(--encrypt-color);
-            color: #000;
-            box-shadow: 0 0 30px rgba(57, 255, 20, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        .btn-decrypt {
-            background: linear-gradient(45deg, rgba(0, 217, 255, 0.1), rgba(0, 217, 255, 0.2));
-            border: 2px solid var(--decrypt-color);
-            color: var(--decrypt-color);
-        }
-        
-        .btn-decrypt:hover {
-            background: var(--decrypt-color);
-            color: #000;
-            box-shadow: 0 0 30px rgba(0, 217, 255, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        .btn:active {
-            transform: translateY(0);
-        }
-        
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
-        
-        .output-section {
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.5s ease;
-        }
-        
-        .output-section.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        
-        .output-label {
-            font-weight: 600;
-            font-size: 1.1rem;
-            color: var(--neon-purple);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 0.8rem;
-        }
-        
-        .output-box {
-            background: rgba(0, 0, 0, 0.6);
-            border: 2px solid var(--neon-purple);
-            border-radius: 8px;
-            padding: 1.5rem;
-            font-family: 'Courier New', monospace;
-            font-size: 1rem;
-            color: var(--text-primary);
-            min-height: 80px;
-            word-break: break-all;
-            position: relative;
-            box-shadow: 0 0 20px rgba(184, 41, 255, 0.3);
-        }
-        
-        .copy-btn {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: var(--neon-purple);
-            color: #000;
-            border: none;
-            padding: 0.5rem;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-        
-        .copy-btn:hover {
-            background: var(--text-primary);
-            transform: scale(1.05);
-        }
-        
-        .error-message {
-            background: rgba(255, 0, 0, 0.1);
-            border: 1px solid #ff4444;
-            color: #ff6666;
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            font-weight: 500;
-            animation: shake 0.5s ease-in-out;
-        }
-        
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-            20%, 40%, 60%, 80% { transform: translateX(5px); }
-        }
-        
-        .footer {
-            text-align: center;
-            margin-top: 3rem;
-            padding-top: 2rem;
-            border-top: 1px solid rgba(0, 217, 255, 0.2);
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-        
-        .processing {
-            position: relative;
-        }
-        
-        .processing::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            right: 1rem;
-            width: 20px;
-            height: 20px;
-            border: 2px solid transparent;
-            border-top: 2px solid currentColor;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        /* Responsive design */
-        @media (max-width: 768px) {
-            .container {
-                padding: 1rem;
-            }
-            
-            .header h1 {
-                font-size: 2rem;
-            }
-            
-            .card {
-                padding: 1.5rem;
-            }
-            
-            .input-row {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            
-            .shift-input {
-                flex: 1;
-            }
-            
-            .button-group {
-                flex-direction: column;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caesar cipher - TP01</title>
+  <!-- Inline icon: nothing to download, so nothing can 404 when the file is opened by double-click. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%92%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Only what is specific to this TP: the alphabet strip. Colours come from style.css. */
+    .strip { display: grid; gap: 0.9rem; margin: 0.75rem 0; }
+    .strip-block { display: grid; grid-template-columns: 3.6rem repeat(13, minmax(0, 1fr)); gap: 3px; }
+    .strip-title { align-self: center; color: var(--muted); font-size: 0.85rem; }
+    .cell {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 0.25rem 0; border-radius: 6px; background: var(--surface-2);
+      font-family: var(--mono); font-weight: 700; line-height: 1.15;
+    }
+    .cell small { color: var(--muted); font-weight: 400; font-size: 0.65rem; }
+    .cell.out { color: var(--green); }
+    .cell.used { background: #164e63; outline: 1px solid var(--cyan); }
+    .cell.used small { color: var(--text); }
+    .formula { margin: 0.5rem 0 0; padding: 0.6rem 0.8rem; font-family: var(--mono); background: var(--surface-2);
+      border-radius: 8px; overflow-wrap: anywhere; }
+    /* Very narrow phones (320px): smaller letters and numbers so the 13 columns still fit. */
+    @media (max-width: 420px) {
+      .strip-block { grid-template-columns: 2.8rem repeat(13, minmax(0, 1fr)); }
+      .cell { font-size: 0.8rem; }
+      .cell small { font-size: 0.55rem; }
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header class="header">
-            <div class="lock-icon">🔒</div>
-            <h1>Caesar Cipher Tool</h1>
-            <p class="subtitle">Professional Encryption &amp; Decryption Suite</p>
-        </header>
-        
-        <div class="card">
-            <div id="errorContainer"></div>
-            
-            <form id="cipherForm">
-                <div class="form-group">
-                    <label for="messageInput" class="form-label">📝 Message</label>
-                    <textarea 
-                        id="messageInput" 
-                        class="form-textarea" 
-                        placeholder="Enter your message here..."
-                        required
-                    ></textarea>
-                </div>
-                
-                <div class="input-row">
-                    <div class="form-group" style="flex: 1;">
-                        <label for="shiftInput" class="form-label">🔑 Shift Key</label>
-                        <input 
-                            type="number" 
-                            id="shiftInput" 
-                            class="form-input" 
-                            min="1" 
-                            max="25" 
-                            placeholder="1-25"
-                            required
-                        >
-                    </div>
-                </div>
-                
-                <div class="button-group">
-                    <button type="button" id="encryptBtn" class="btn btn-encrypt">
-                        🔒 Encrypt
-                    </button>
-                    <button type="button" id="decryptBtn" class="btn btn-decrypt">
-                        🔓 Decrypt
-                    </button>
-                </div>
-            </form>
-            
-            <div id="outputSection" class="output-section">
-                <div class="output-label">🎯 Result:</div>
-                <div class="output-box">
-                    <button class="copy-btn" id="copyBtn" title="Copy to clipboard">📋</button>
-                    <div id="outputText"></div>
-                </div>
-            </div>
-        </div>
-        
-        <footer class="footer">
-            <p><strong>Caesar Cipher:</strong> A substitution cipher where each letter is shifted by a fixed number of positions in the alphabet.</p>
-        </footer>
+<main class="page">
+  <header class="hero">
+    <h1>Caesar cipher</h1>
+    <p class="subtitle">TP01 · every letter is shifted by a secret key</p>
+  </header>
+  <noscript><p class="alert alert-error">This page needs JavaScript to work.</p></noscript>
+
+  <section class="card" aria-label="Cipher">
+    <div class="field">
+      <div class="label" id="mode-label">Mode</div>
+      <!-- Native radio buttons: they already work with the keyboard (arrow keys) and screen readers. -->
+      <fieldset class="segmented" aria-labelledby="mode-label">
+        <input type="radio" name="mode" id="mode-encrypt" value="encrypt" checked><label for="mode-encrypt">Encrypt</label>
+        <input type="radio" name="mode" id="mode-decrypt" value="decrypt"><label for="mode-decrypt">Decrypt</label>
+      </fieldset>
     </div>
-    
-    <script>
-        class CaesarCipher {
-            constructor() {
-                this.messageInput = document.getElementById('messageInput');
-                this.shiftInput = document.getElementById('shiftInput');
-                this.encryptBtn = document.getElementById('encryptBtn');
-                this.decryptBtn = document.getElementById('decryptBtn');
-                this.outputSection = document.getElementById('outputSection');
-                this.outputText = document.getElementById('outputText');
-                this.copyBtn = document.getElementById('copyBtn');
-                this.errorContainer = document.getElementById('errorContainer');
-                
-                this.initEventListeners();
-            }
-            
-            initEventListeners() {
-                this.encryptBtn.addEventListener('click', () => this.handleEncrypt());
-                this.decryptBtn.addEventListener('click', () => this.handleDecrypt());
-                this.copyBtn.addEventListener('click', () => this.copyToClipboard());
-                
-                // Clear output when input changes
-                this.messageInput.addEventListener('input', () => this.hideOutput());
-                this.shiftInput.addEventListener('input', () => this.hideOutput());
-                
-                // Enter key support
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        this.handleEncrypt();
-                    }
-                });
-            }
-            
-            validateInputs() {
-                const message = this.messageInput.value.trim();
-                const shift = parseInt(this.shiftInput.value);
-                
-                if (!message) {
-                    throw new Error('Please enter a message to encrypt or decrypt.');
-                }
-                
-                if (!shift || shift < 1 || shift > 25) {
-                    throw new Error('Please enter a valid shift key between 1 and 25.');
-                }
-                
-                return { message, shift };
-            }
-            
-            caesarShift(text, shift, isEncrypt = true) {
-                return text.split('').map(char => {
-                    if (char.match(/[a-zA-Z]/)) {
-                        const isUpperCase = char === char.toUpperCase();
-                        const baseCode = isUpperCase ? 65 : 97; // A=65, a=97
-                        const charCode = char.charCodeAt(0);
-                        
-                        let newCharCode;
-                        if (isEncrypt) {
-                            // Encryption: shift forward
-                            newCharCode = (charCode - baseCode + shift) % 26 + baseCode;
-                        } else {
-                            // Decryption: shift backward
-                            newCharCode = (charCode - baseCode - shift + 26) % 26 + baseCode;
-                        }
-                        
-                        return String.fromCharCode(newCharCode);
-                    }
-                    return char; // Keep non-alphabetic characters unchanged
-                }).join('');
-            }
-            
-            async handleEncrypt() {
-                try {
-                    this.clearError();
-                    this.setButtonProcessing(this.encryptBtn, true);
-                    
-                    const { message, shift } = this.validateInputs();
-                    
-                    // Simulate processing delay for better UX
-                    await new Promise(resolve => setTimeout(resolve, 500));
-                    
-                    const encrypted = this.caesarShift(message, shift, true);
-                    this.showOutput(encrypted);
-                    
-                } catch (error) {
-                    this.showError(error.message);
-                } finally {
-                    this.setButtonProcessing(this.encryptBtn, false);
-                }
-            }
-            
-            async handleDecrypt() {
-                try {
-                    this.clearError();
-                    this.setButtonProcessing(this.decryptBtn, true);
-                    
-                    const { message, shift } = this.validateInputs();
-                    
-                    // Simulate processing delay for better UX
-                    await new Promise(resolve => setTimeout(resolve, 500));
-                    
-                    const decrypted = this.caesarShift(message, shift, false);
-                    this.showOutput(decrypted);
-                    
-                } catch (error) {
-                    this.showError(error.message);
-                } finally {
-                    this.setButtonProcessing(this.decryptBtn, false);
-                }
-            }
-            
-            setButtonProcessing(button, isProcessing) {
-                if (isProcessing) {
-                    button.classList.add('processing');
-                    button.disabled = true;
-                } else {
-                    button.classList.remove('processing');
-                    button.disabled = false;
-                }
-            }
-            
-            showOutput(text) {
-                this.outputText.textContent = text;
-                this.outputSection.classList.add('show');
-            }
-            
-            hideOutput() {
-                this.outputSection.classList.remove('show');
-            }
-            
-            showError(message) {
-                this.errorContainer.innerHTML = `
-                    <div class="error-message">
-                        ⚠️ ${message}
-                    </div>
-                `;
-                
-                // Auto-remove error after 5 seconds
-                setTimeout(() => this.clearError(), 5000);
-            }
-            
-            clearError() {
-                this.errorContainer.innerHTML = '';
-            }
-            
-            async copyToClipboard() {
-                const text = this.outputText.textContent;
-                if (!text) return;
-                
-                try {
-                    await navigator.clipboard.writeText(text);
-                    
-                    // Visual feedback
-                    const originalText = this.copyBtn.textContent;
-                    this.copyBtn.textContent = '✅';
-                    this.copyBtn.style.background = '#39ff14';
-                    
-                    setTimeout(() => {
-                        this.copyBtn.textContent = originalText;
-                        this.copyBtn.style.background = '';
-                    }, 1000);
-                    
-                } catch (err) {
-                    // Fallback for older browsers
-                    const textArea = document.createElement('textarea');
-                    textArea.value = text;
-                    document.body.appendChild(textArea);
-                    textArea.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(textArea);
-                    
-                    this.copyBtn.textContent = '✅';
-                    setTimeout(() => {
-                        this.copyBtn.textContent = '📋';
-                    }, 1000);
-                }
-            }
+
+    <div class="field">
+      <label for="message" id="message-label">Message to encrypt</label>
+      <textarea id="message" dir="auto" rows="4" autofocus spellcheck="false" autocomplete="off"
+                placeholder="Type or paste your text here..."></textarea>
+      <div id="message-notes" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <label for="key">Key (shift)</label>
+      <input id="key" type="text" value="3" spellcheck="false" autocomplete="off" aria-describedby="key-hint key-notes">
+      <p class="hint" id="key-hint">Any whole number: 3, -5, 29... The alphabet has 26 letters, so keys repeat every 26.</p>
+      <div id="key-notes" aria-live="polite"></div>
+    </div>
+
+    <div class="field">
+      <div class="label" id="result-label">Encrypted text</div>
+      <div class="output" aria-labelledby="result-label">
+        <div id="result" class="output-text" role="status" dir="auto"></div>
+        <button type="button" class="btn copy" id="copy">Copy</button>
+      </div>
+      <span class="sr-only" id="copy-status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="strip-title">
+    <h2 id="strip-title">How the key moves the alphabet</h2>
+    <p class="hint" id="strip-caption"></p>
+    <div id="strip" class="strip"></div>
+    <p class="formula" id="formula"></p>
+  </section>
+
+  <p class="footer">
+    Caesar cipher: C = (P + k) mod 26. Only 25 keys are useful, so anyone can try them all (brute force) and read
+    the message: it is a learning tool, not real protection.
+  </p>
+</main>
+
+<!-- The cipher itself lives in caesar.js (also tested with Node). This page only draws the interface. -->
+<script src="caesar.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    decrypt: $('mode-decrypt'), message: $('message'), key: $('key'),
+    messageLabel: $('message-label'), resultLabel: $('result-label'),
+    messageNotes: $('message-notes'), keyNotes: $('key-notes'),
+    result: $('result'), copy: $('copy'), copyStatus: $('copy-status'),
+    strip: $('strip'), stripCaption: $('strip-caption'), formula: $('formula'),
+  };
+  let output = ''; // what the Copy button copies
+
+  // Show a list of [level, text] notes (null entries are skipped). textContent: user text is never parsed as HTML.
+  function showNotes(container, notes) {
+    container.replaceChildren(...notes.filter(Boolean).map(([level, text]) => {
+      const p = document.createElement('p');
+      p.className = 'alert alert-' + level;
+      p.textContent = text;
+      return p;
+    }));
+  }
+
+  function makeCell(letter, number, extra) {
+    const c = document.createElement('div');
+    c.className = 'cell ' + extra;
+    c.setAttribute('aria-hidden', 'true');
+    c.append(letter);
+    const small = document.createElement('small');
+    small.textContent = number;
+    c.append(small);
+    return c;
+  }
+
+  // Two rows (input letter / output letter) for A-M, then for N-Z, like the alphabet matrix of the TP.
+  // The letters that appear in the message are highlighted.
+  function renderStrip(shift, decrypting, text) {
+    const out = Caesar.shiftedAlphabet(decrypting ? -shift : shift);
+    const used = new Set();
+    for (const ch of text) if (/[A-Za-z]/.test(ch)) used.add(ch.toUpperCase());
+    const blocks = [0, 13].map((start) => {
+      const block = document.createElement('div');
+      block.className = 'strip-block';
+      for (const [title, source, extra] of [['Input', Caesar.ALPHABET, ''], ['Output', out, 'out']]) {
+        const t = document.createElement('div');
+        t.className = 'strip-title';
+        t.textContent = title;
+        t.setAttribute('aria-hidden', 'true');
+        block.append(t);
+        for (let i = start; i < start + 13; i++) {
+          const isUsed = used.has(Caesar.ALPHABET[i]);
+          // small number under the letter: its position in the alphabet (A = 0 ... Z = 25)
+          block.append(makeCell(source[i], Caesar.ALPHABET.indexOf(source[i]), extra + (isUsed ? ' used' : '')));
         }
-        
-        // Initialize the application
-        document.addEventListener('DOMContentLoaded', () => {
-            new CaesarCipher();
-        });
-    </script>
+      }
+      return block;
+    });
+    el.strip.replaceChildren(...blocks);
+    el.strip.setAttribute('role', 'img');
+    el.strip.setAttribute('aria-label', 'Alphabet shifted by ' + (decrypting ? '-' : '+') + shift + ': ' +
+      Array.from(Caesar.ALPHABET, (a, i) => a + ' becomes ' + out[i]).join(', '));
+  }
+
+  function setPlaceholder(text) {
+    const s = document.createElement('span');
+    s.className = 'placeholder';
+    s.textContent = text;
+    el.result.replaceChildren(s);
+  }
+
+  function render() {
+    const decrypting = el.decrypt.checked;
+    const text = el.message.value; // not trimmed: spaces and line breaks are part of the message
+    el.messageLabel.textContent = decrypting ? 'Message to decrypt' : 'Message to encrypt';
+    el.resultLabel.textContent = decrypting ? 'Decrypted text' : 'Encrypted text';
+    const kept = Caesar.keptNote(text);
+    showNotes(el.messageNotes, [kept && ['info', kept]]);
+
+    let shift = null;
+    try {
+      shift = Caesar.parseKey(el.key.value);
+      el.key.removeAttribute('aria-invalid');
+      const n = Caesar.keyNotice(el.key.value, shift);
+      showNotes(el.keyNotes, [n && [n.level, n.message]]);
+    } catch (err) {
+      el.key.setAttribute('aria-invalid', 'true');
+      showNotes(el.keyNotes, [['error', err.message]]);
+    }
+
+    output = '';
+    if (shift === null) {
+      setPlaceholder('Enter a valid key to see the result.');
+      el.strip.replaceChildren();
+      el.stripCaption.textContent = '';
+      el.formula.textContent = '';
+    } else {
+      output = (decrypting ? Caesar.decrypt : Caesar.encrypt)(text, shift);
+      if (output) el.result.textContent = output; else setPlaceholder('Your result appears here.');
+      renderStrip(shift, decrypting, text);
+      el.stripCaption.textContent = 'Shift ' + (decrypting ? '-' : '+') + shift +
+        ': every letter on the Input row is replaced by the letter under it. Letters used in your message are highlighted.';
+      const example = Caesar.firstLetterExample(text, shift, decrypting);
+      el.formula.textContent = example ? 'First letter: ' + example : 'Type a letter (A-Z) to see the calculation.';
+    }
+    el.copy.disabled = !output;
+  }
+
+  // navigator.clipboard is not available everywhere (older browsers, some file:// setups): fall back to execCommand.
+  async function copyOutput() {
+    if (!output) return;
+    try {
+      await navigator.clipboard.writeText(output);
+    } catch (e) {
+      const t = document.createElement('textarea');
+      t.value = output;
+      document.body.append(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    el.copy.textContent = 'Copied ✓';
+    el.copyStatus.textContent = 'Result copied to the clipboard';
+    setTimeout(() => { el.copy.textContent = 'Copy'; el.copyStatus.textContent = ''; }, 1500);
+  }
+
+  el.message.addEventListener('input', render);
+  el.key.addEventListener('input', render);
+  for (const radio of document.querySelectorAll('input[name="mode"]')) radio.addEventListener('change', render);
+  el.copy.addEventListener('click', copyOutput);
+  render();
+})();
+</script>
 </body>
 </html>

@@ -133,9 +133,11 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .output {
   position: relative; min-height: 4rem;
   padding: 0.9rem 5.5rem 0.9rem 0.9rem;
-  font-family: var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  font-family: var(--mono); overflow-wrap: anywhere;
   background: rgb(0 0 0 / 0.3); border: 1px solid var(--purple); border-radius: 8px;
 }
+/* pre-wrap only on the text itself: on the container it would turn the HTML source whitespace into blank lines */
+.output-text { white-space: pre-wrap; }
 .output .copy { position: absolute; top: 0.5rem; right: 0.5rem; }
 .output .placeholder { color: var(--muted); }
 

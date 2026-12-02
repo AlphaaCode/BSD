@@ -12,7 +12,7 @@ Le but est de comprendre chaque chiffrement et de pouvoir expliquer chaque ligne
 
 | TP | Sujet | Dossier | Statut |
 |----|-------|---------|--------|
-| 01 | Chiffre de César (substitution par décalage) | `01-caesar/` | ⏳ à venir |
+| 01 | Chiffre de César (substitution par décalage) | [`01-caesar/`](01-caesar/) | ✅ corrigé, testé |
 | 02 | Chiffre de Vigenère : chiffrement + casseur automatique (CryptoBox) | `02-vigenere/` | ✅ corrigé, testé |
 | 03 | Suite de chiffrements : César + Vigenère dans un seul outil | `03-cipher-suite/` | ⏳ à venir |
 | 04 | Messagerie v1 : deux parties échangent des messages chiffrés (navigateur seul) | `04-messenger-v1/` | ⏳ à venir |

@@ -1,0 +1,446 @@
+{
+ "shift": [
+  {
+   "text": "HELLO",
+   "key": 3,
+   "result": "KHOOR"
+  },
+  {
+   "text": "XYZ",
+   "key": 3,
+   "result": "ABC"
+  },
+  {
+   "text": "xyz",
+   "key": 3,
+   "result": "abc"
+  },
+  {
+   "text": "Hello, World!",
+   "key": 3,
+   "result": "Khoor, Zruog!"
+  },
+  {
+   "text": "The quick brown fox jumps over the lazy dog",
+   "key": 3,
+   "result": "Wkh txlfn eurzq ira mxpsv ryhu wkh odcb grj"
+  },
+  {
+   "text": "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG",
+   "key": 3,
+   "result": "WKH TXLFN EURZQ IRA MXPSV RYHU WKH ODCB GRJ"
+  },
+  {
+   "text": "ATTACK AT DAWN",
+   "key": 3,
+   "result": "DWWDFN DW GDZQ"
+  },
+  {
+   "text": "Hello",
+   "key": 13,
+   "result": "Uryyb"
+  },
+  {
+   "text": "ABC",
+   "key": 1,
+   "result": "BCD"
+  },
+  {
+   "text": "ABC",
+   "key": 25,
+   "result": "ZAB"
+  },
+  {
+   "text": "ABC",
+   "key": 0,
+   "result": "ABC"
+  },
+  {
+   "text": "ABC",
+   "key": 26,
+   "result": "ABC"
+  },
+  {
+   "text": "ABC",
+   "key": 52,
+   "result": "ABC"
+  },
+  {
+   "text": "HELLO",
+   "key": 29,
+   "result": "KHOOR"
+  },
+  {
+   "text": "HELLO",
+   "key": -3,
+   "result": "EBIIL"
+  },
+  {
+   "text": "HELLO",
+   "key": -29,
+   "result": "EBIIL"
+  },
+  {
+   "text": "HELLO",
+   "key": 9007199254740991,
+   "result": "MJQQT"
+  },
+  {
+   "text": "HELLO",
+   "key": -9007199254740991,
+   "result": "CZGGJ"
+  },
+  {
+   "text": "Café déjà-vu 123 !?\n\tà",
+   "key": 3,
+   "result": "Fdié gémà-yx 123 !?\n\tà"
+  },
+  {
+   "text": "straße",
+   "key": 3,
+   "result": "vwudßh"
+  },
+  {
+   "text": "مرحبا 🔒 abc",
+   "key": 3,
+   "result": "مرحبا 🔒 def"
+  },
+  {
+   "text": "ÉCOLE été",
+   "key": 5,
+   "result": "ÉHTQJ éyé"
+  },
+  {
+   "text": "",
+   "key": 3,
+   "result": ""
+  },
+  {
+   "text": "  hi  ",
+   "key": 3,
+   "result": "  kl  "
+  },
+  {
+   "text": "a\nb",
+   "key": 3,
+   "result": "d\ne"
+  },
+  {
+   "text": "Ａ ı İ",
+   "key": 3,
+   "result": "Ａ ı İ"
+  }
+ ],
+ "alphabet": [
+  {
+   "key": 0,
+   "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  },
+  {
+   "key": 3,
+   "alphabet": "DEFGHIJKLMNOPQRSTUVWXYZABC"
+  },
+  {
+   "key": 25,
+   "alphabet": "ZABCDEFGHIJKLMNOPQRSTUVWXY"
+  },
+  {
+   "key": 26,
+   "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  },
+  {
+   "key": -3,
+   "alphabet": "XYZABCDEFGHIJKLMNOPQRSTUVW"
+  },
+  {
+   "key": 29,
+   "alphabet": "DEFGHIJKLMNOPQRSTUVWXYZABC"
+  }
+ ],
+ "parse_key_ok": [
+  {
+   "input": "3",
+   "shift": 3
+  },
+  {
+   "input": "-3",
+   "shift": 23
+  },
+  {
+   "input": "+3",
+   "shift": 3
+  },
+  {
+   "input": "  7  ",
+   "shift": 7
+  },
+  {
+   "input": "0",
+   "shift": 0
+  },
+  {
+   "input": "26",
+   "shift": 0
+  },
+  {
+   "input": "-26",
+   "shift": 0
+  },
+  {
+   "input": "29",
+   "shift": 3
+  },
+  {
+   "input": "-29",
+   "shift": 23
+  },
+  {
+   "input": "52",
+   "shift": 0
+  },
+  {
+   "input": "03",
+   "shift": 3
+  },
+  {
+   "input": "-0",
+   "shift": 0
+  },
+  {
+   "input": "25",
+   "shift": 25
+  },
+  {
+   "input": "-1",
+   "shift": 25
+  },
+  {
+   "input": "1000000000000000000000000000000",
+   "shift": 14
+  },
+  {
+   "input": "-1000000000000000000000000000000",
+   "shift": 12
+  }
+ ],
+ "parse_key_error": [
+  {
+   "input": "",
+   "message": "Please enter a key (a whole number, for example 3)."
+  },
+  {
+   "input": "   ",
+   "message": "Please enter a key (a whole number, for example 3)."
+  },
+  {
+   "input": "abc",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "3.5",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "1e1",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "²",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "٣",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "３",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "--3",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "3-",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "+",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "-",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "1_0",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "0x10",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "3 4",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "NaN",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  },
+  {
+   "input": "Infinity",
+   "message": "The key must be a whole number, for example 3 or -5 (no decimals, no letters)."
+  }
+ ],
+ "key_notice": [
+  {
+   "key": "3",
+   "shift": 3,
+   "notice": null
+  },
+  {
+   "key": "+3",
+   "shift": 3,
+   "notice": null
+  },
+  {
+   "key": "03",
+   "shift": 3,
+   "notice": null
+  },
+  {
+   "key": "25",
+   "shift": 25,
+   "notice": null
+  },
+  {
+   "key": "29",
+   "shift": 3,
+   "notice": {
+    "level": "info",
+    "message": "Key 29 is the same as shift 3: the alphabet has 26 letters, so keys repeat every 26."
+   }
+  },
+  {
+   "key": " 29 ",
+   "shift": 3,
+   "notice": {
+    "level": "info",
+    "message": "Key 29 is the same as shift 3: the alphabet has 26 letters, so keys repeat every 26."
+   }
+  },
+  {
+   "key": "-3",
+   "shift": 23,
+   "notice": {
+    "level": "info",
+    "message": "Key -3 is the same as shift 23: the alphabet has 26 letters, so keys repeat every 26."
+   }
+  },
+  {
+   "key": "0",
+   "shift": 0,
+   "notice": {
+    "level": "warn",
+    "message": "Shift 0 leaves the text unchanged, so nothing is hidden. Pick a key that is not a multiple of 26."
+   }
+  },
+  {
+   "key": "26",
+   "shift": 0,
+   "notice": {
+    "level": "warn",
+    "message": "Shift 0 leaves the text unchanged, so nothing is hidden. Pick a key that is not a multiple of 26."
+   }
+  }
+ ],
+ "kept_note": [
+  {
+   "text": "hello",
+   "note": null
+  },
+  {
+   "text": "é",
+   "note": "Accented and non-Latin letters (é, ñ, ع...) are not in the 26-letter alphabet, so they stay unchanged."
+  },
+  {
+   "text": "مرحبا",
+   "note": "Accented and non-Latin letters (é, ñ, ع...) are not in the 26-letter alphabet, so they stay unchanged."
+  },
+  {
+   "text": "🔒",
+   "note": null
+  },
+  {
+   "text": "ß",
+   "note": "Accented and non-Latin letters (é, ñ, ع...) are not in the 26-letter alphabet, so they stay unchanged."
+  },
+  {
+   "text": "日本語",
+   "note": "Accented and non-Latin letters (é, ñ, ع...) are not in the 26-letter alphabet, so they stay unchanged."
+  },
+  {
+   "text": "123 !?",
+   "note": null
+  },
+  {
+   "text": "",
+   "note": null
+  },
+  {
+   "text": "naïve",
+   "note": "Accented and non-Latin letters (é, ñ, ع...) are not in the 26-letter alphabet, so they stay unchanged."
+  }
+ ],
+ "first_letter_example": [
+  {
+   "text": "Hello",
+   "key": 3,
+   "decrypting": false,
+   "example": "H = 7 → (7 + 3) mod 26 = 10 → K"
+  },
+  {
+   "text": "xyz",
+   "key": 3,
+   "decrypting": false,
+   "example": "X = 23 → (23 + 3) mod 26 = 0 → A"
+  },
+  {
+   "text": "Abc",
+   "key": 3,
+   "decrypting": true,
+   "example": "A = 0 → (0 - 3) mod 26 = 23 → X"
+  },
+  {
+   "text": "  1é k",
+   "key": 3,
+   "decrypting": false,
+   "example": "K = 10 → (10 + 3) mod 26 = 13 → N"
+  },
+  {
+   "text": "Hello",
+   "key": 0,
+   "decrypting": false,
+   "example": "H = 7 → (7 + 0) mod 26 = 7 → H"
+  },
+  {
+   "text": "123 é !",
+   "key": 3,
+   "decrypting": false,
+   "example": null
+  },
+  {
+   "text": "",
+   "key": 3,
+   "decrypting": false,
+   "example": null
+  },
+  {
+   "text": "ß",
+   "key": 3,
+   "decrypting": false,
+   "example": null
+  }
+ ]
+}

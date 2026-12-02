@@ -1,3 +1,6 @@
+"""The letter -> number table the Caesar cipher relies on (A = 0 ... Z = 25), laid out in two rows."""
+
+
 def generate_alphabet_matrix():
     letters = [chr(i) for i in range(ord('A'), ord('Z')+1)]
     values = list(range(26))
@@ -12,11 +15,8 @@ def generate_alphabet_matrix():
     matrix.append(row2)
     return matrix
 
-# Usage example:
-matrix = generate_alphabet_matrix()
 
-
-
-# Print it so running the TP shows the mapping (A=0 ... Z=25).
-for row in matrix:
-    print("  ".join(f"{letter}={value:>2}" for letter, value in row))
+# Only print when the file is run directly (not when it is imported, e.g. by the tests).
+if __name__ == "__main__":
+    for row in generate_alphabet_matrix():
+        print("  ".join(f"{letter}={value:>2}" for letter, value in row))

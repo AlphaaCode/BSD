@@ -1,0 +1,153 @@
+/*
+  BSD - shared theme (dark "cyber", readable, accessible).
+  Master copy: assets/style.css. Every TP folder holds its OWN copy named style.css
+  so that a TP still works when downloaded alone (no link outside the folder).
+  The desktop apps (customtkinter) reuse the same palette: keep the hex values in sync.
+
+  Contrast (WCAG): text on page/card >= 12:1, muted text >= 7:1, dark text on cyan/green >= 9:1,
+  input borders >= 3:1 against the field background.
+  No web fonts: the system font stack keeps the pages working offline.
+*/
+
+:root {
+  color-scheme: dark;
+
+  /* palette (mirrored in the Python GUIs) */
+  --bg: #0b1020;
+  --surface: #121a30;
+  --surface-2: #1a2440;
+  --border: #2f4170;
+  --border-strong: #6f86bd;
+  --text: #e8eefb;
+  --muted: #a3b3d1;
+  --cyan: #22d3ee;
+  --green: #4ade80;
+  --purple: #c4b5fd;
+  --danger: #ff8a8a;
+  --warn: #fbbf24;
+  --ink: #04121a; /* dark text used on bright buttons */
+
+  --radius: 12px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, "SFMono-Regular", Menlo, "Courier New", monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 1rem/1.6 var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(60rem 30rem at 50% -10rem, rgb(34 211 238 / 0.12), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* ---------- layout ---------- */
+.page { max-width: 860px; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; }
+
+.hero { text-align: center; margin: 1.25rem 0 1.5rem; }
+.hero h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.6rem, 4.5vw, 2.3rem);
+  letter-spacing: 0.02em;
+  color: var(--cyan);
+}
+.subtitle { margin: 0; color: var(--muted); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
+}
+.card + .card { margin-top: 1rem; }
+.card h2 { margin: 0 0 0.75rem; font-size: 1.15rem; color: var(--cyan); }
+
+.row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; }
+.row > * { flex: 1 1 14rem; }
+
+a { color: var(--cyan); }
+code, kbd, .mono { font-family: var(--mono); }
+code { background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
+
+/* ---------- forms ---------- */
+.field { margin-bottom: 1.1rem; }
+label, .label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.hint { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+}
+textarea { min-height: 7rem; resize: vertical; font-family: var(--mono); }
+::placeholder { color: var(--muted); opacity: 1; }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); }
+
+/* one visible focus style for everything (keyboard users) */
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+/* ---------- segmented toggle (native radio buttons, keyboard accessible) ---------- */
+.segmented { display: inline-flex; gap: 3px; margin: 0; padding: 3px; min-width: 0;
+  background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 10px; }
+.segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.segmented label {
+  margin: 0; padding: 0.5rem 1.2rem; border-radius: 7px; cursor: pointer;
+  font-weight: 600; color: var(--muted); user-select: none;
+}
+.segmented input:checked + label { background: var(--cyan); color: var(--ink); }
+.segmented input:focus-visible + label { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+/* ---------- buttons ---------- */
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer;
+  padding: 0.55rem 1rem; border-radius: 8px;
+  color: var(--cyan); background: transparent; border: 1px solid var(--cyan);
+}
+.btn:hover { background: rgb(34 211 238 / 0.14); }
+.btn-primary { color: var(--ink); background: var(--cyan); }
+.btn-primary:hover { background: #67e8f9; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- messages ---------- */
+.alert {
+  margin: 0.6rem 0; padding: 0.65rem 0.9rem;
+  background: rgb(0 0 0 / 0.25); border: 1px solid; border-left-width: 4px; border-radius: 8px;
+}
+.alert-error { color: var(--danger); border-color: var(--danger); }
+.alert-warn  { color: var(--warn);   border-color: var(--warn); }
+.alert-info  { color: var(--cyan);   border-color: var(--cyan); }
+.alert-ok    { color: var(--green);  border-color: var(--green); }
+
+/* ---------- result box with copy button ---------- */
+.output {
+  position: relative; min-height: 4rem;
+  padding: 0.9rem 5.5rem 0.9rem 0.9rem;
+  font-family: var(--mono); overflow-wrap: anywhere;
+  background: rgb(0 0 0 / 0.3); border: 1px solid var(--purple); border-radius: 8px;
+}
+/* pre-wrap only on the text itself: on the container it would turn the HTML source whitespace into blank lines */
+.output-text { white-space: pre-wrap; }
+.output .copy { position: absolute; top: 0.5rem; right: 0.5rem; }
+.output .placeholder { color: var(--muted); }
+
+.footer { margin-top: 1.5rem; text-align: center; color: var(--muted); font-size: 0.9rem; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
