@@ -1,0 +1,6 @@
+# Let git normalise text files, but force the line endings that matter:
+# a .sh with CRLF fails on Linux ("bad interpreter"), a .bat with LF can break goto/labels on Windows.
+* text=auto
+*.sh  text eol=lf
+*.bat text eol=crlf
+*.png binary
