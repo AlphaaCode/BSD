@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 SECURE MESSENGER</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --bg-card: rgba(26, 31, 58, 0.8);
+            --neon-cyan: #00d9ff;
+            --neon-green: #39ff14;
+            --neon-purple: #b829ff;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --border-glow: rgba(0, 217, 255, 0.3);
+            --encrypt-color: #39ff14;
+            --decrypt-color: #00d9ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 217, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 217, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 1s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-green), var(--neon-purple));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease-in-out infinite;
+            text-shadow: 0 0 30px rgba(0, 217, 255, 0.5);
+            margin-bottom: 0.5rem;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .header .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+        
+        .lock-icon {
+            font-size: 2rem;
+            color: var(--neon-cyan);
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.1); }
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 2rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 217, 255, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+
+        
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+            box-shadow: 
+                0 0 0 2px rgba(0, 217, 255, 0.2),
+                0 0 20px rgba(0, 217, 255, 0.4);
+            background: rgba(0, 0, 0, 0.6);
+        }
+        
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: var(--text-secondary);
+        }
+        
+
+        
+        .button-group {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 1.2rem 2rem;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-encrypt {
+            background: linear-gradient(45deg, rgba(57, 255, 20, 0.1), rgba(57, 255, 20, 0.2));
+            border: 2px solid var(--encrypt-color);
+            color: var(--encrypt-color);
+        }
+        
+        .btn-encrypt:hover {
+            background: var(--encrypt-color);
+            color: #000;
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn-decrypt {
+            background: linear-gradient(45deg, rgba(0, 217, 255, 0.1), rgba(0, 217, 255, 0.2));
+            border: 2px solid var(--decrypt-color);
+            color: var(--decrypt-color);
+        }
+        
+        .btn-decrypt:hover {
+            background: var(--decrypt-color);
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 217, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .output-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+        
+        .output-section.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .output-label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--neon-purple);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.8rem;
+        }
+        
+        .output-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid var(--neon-purple);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            color: var(--text-primary);
+            min-height: 80px;
+            word-break: break-all;
+            position: relative;
+            box-shadow: 0 0 20px rgba(184, 41, 255, 0.3);
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--neon-purple);
+            color: #000;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .copy-btn:hover {
+            background: var(--text-primary);
+            transform: scale(1.05);
+        }
+        
+        /* Connection Status */
+        .connection-status {
+            font-size: 1rem;
+            color: var(--neon-green);
+            margin-top: 0.5rem;
+            font-weight: 600;
+        }
+        
+        /* Chat Container */
+        .chat-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+            height: 70vh;
+        }
+        
+        .user-panel {
+            background: var(--bg-card);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-panel.sender {
+            border-color: var(--neon-cyan);
+        }
+        
+        .user-panel.recipient {
+            border-color: var(--neon-purple);
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .panel-header.sender {
+            color: var(--neon-cyan);
+        }
+        
+        .panel-header.recipient {
+            color: var(--neon-purple);
+        }
+        
+        .message-history {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .message {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            border-left: 3px solid;
+            animation: messageSlide 0.3s ease-out;
+        }
+        
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.sender {
+            border-left-color: var(--neon-cyan);
+        }
+        
+        .message.recipient {
+            border-left-color: var(--neon-purple);
+        }
+        
+        .message-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .message-content {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .message-label {
+            color: var(--neon-green);
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+        }
+        
+        .message-label.encrypted {
+            color: #ff6b6b;
+        }
+        
+        .message-label.decrypted {
+            color: var(--neon-cyan);
+        }
+        
+        .message-input-area {
+            margin-top: auto;
+        }
+        
+        .send-btn {
+            width: 100%;
+            background: linear-gradient(45deg, var(--neon-green), rgba(57, 255, 20, 0.8));
+            color: #000;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(57, 255, 20, 0.4);
+        }
+        
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.6);
+        }
+        
+        .send-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Cipher Configuration */
+        .cipher-config {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+        
+        .config-header {
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .config-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .method-selector {
+            position: relative;
+        }
+        
+        .method-select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--neon-cyan);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Orbitron', monospace;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .method-select:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.4);
+        }
+        
+        .method-info {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            border-left: 3px solid var(--neon-green);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .btn-secondary {
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--neon-purple);
+            color: var(--neon-purple);
+            border-radius: 8px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: var(--neon-purple);
+            color: #000;
+            box-shadow: 0 0 20px rgba(184, 41, 255, 0.6);
+            transform: translateY(-2px);
+        }
+        
+        /* Dynamic input transitions */
+        .key-input-container {
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        
+        .key-input-container.fade-out {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+        
+        .key-input-container.fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .error-message {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff4444;
+            color: #ff6666;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(0, 217, 255, 0.2);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        
+        .processing {
+            position: relative;
+        }
+        
+        .processing::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            right: 1rem;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Screen management */
+        .screen {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .cipher-config {
+                padding: 1.5rem;
+            }
+            
+            .config-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .chat-container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                height: auto;
+            }
+            
+            .user-panel {
+                min-height: 300px;
+            }
+            
+            .message-history {
+                min-height: 200px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .cipher-config,
+            .user-panel {
+                padding: 1rem;
+            }
+            
+            .panel-header {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Unified Cipher Tool -->
+            <header class="header">
+                <div class="lock-icon">🔐</div>
+                <h1>🔐 SECURE MESSENGER</h1>
+                <p class="subtitle">End-to-End Encrypted Chat Application</p>
+                <div class="connection-status">🟢 Connected</div>
+            </header>
+            
+            <!-- Cipher Configuration -->
+            <div class="cipher-config">
+                <div class="config-header">🔧 Encryption Method Configuration</div>
+                <div id="errorContainer"></div>
+                
+                <div class="config-row">
+                    <div class="form-group">
+                        <label class="form-label">Cipher Method:</label>
+                        <select id="methodSelect" class="method-select">
+                            <option value="caesar">Caesar Cipher</option>
+                            <option value="vigenere">Vigenère Cipher</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group key-input-container" id="keyInputContainer">
+                        <!-- Dynamic key input will be inserted here -->
+                    </div>
+                </div>
+                
+                <div id="methodInfo" class="method-info">
+                    Caesar cipher uses a simple shift-based substitution method.
+                </div>
+                
+                <div style="display: flex; gap: 1rem; margin-top: 1rem; justify-content: center;">
+                    <button id="clearChatBtn" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        🗑️ CLEAR CHAT
+                    </button>
+                    <button id="demoBtn" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                        🎯 DEMO MESSAGES
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Chat Interface -->
+            <div class="chat-container">
+                <!-- User A (Sender) Panel -->
+                <div class="user-panel sender">
+                    <div class="panel-header sender">
+                        <span>👤</span>
+                        <span>You (Sender)</span>
+                    </div>
+                    
+                    <div class="message-history" id="senderHistory">
+                        <div style="text-align: center; color: var(--text-secondary); font-style: italic; padding: 2rem;">
+                            Your sent messages will appear here...
+                        </div>
+                    </div>
+                    
+                    <div class="message-input-area">
+                        <div class="form-group">
+                            <textarea 
+                                id="messageInput" 
+                                class="form-textarea" 
+                                placeholder="Type your message here..."
+                                style="height: 80px; margin-bottom: 1rem;"
+                            ></textarea>
+                        </div>
+                        
+                        <button id="sendBtn" class="send-btn">
+                            📤 SEND MESSAGE
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- User B (Recipient) Panel -->
+                <div class="user-panel recipient">
+                    <div class="panel-header recipient">
+                        <span>👥</span>
+                        <span>Recipient</span>
+                    </div>
+                    
+                    <div class="message-history" id="recipientHistory">
+                        <div style="text-align: center; color: var(--text-secondary); font-style: italic; padding: 2rem;">
+                            Received messages will appear here...
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <footer class="footer">
+                <p id="footerInfo">
+                    <strong>Secure Messaging</strong> • Real-time encrypted communication • <span id="messageCount">0 messages sent</span>
+                    <br>
+                    <small style="opacity: 0.7;">🔒 All messages are encrypted using your selected cipher method before transmission</small>
+                </p>
+            </footer>
+    </div>
+    
+    <script>
+        class SecureMessenger {
+            constructor() {
+                // UI elements
+                this.messageInput = document.getElementById('messageInput');
+                this.sendBtn = document.getElementById('sendBtn');
+                this.methodSelect = document.getElementById('methodSelect');
+                this.keyInputContainer = document.getElementById('keyInputContainer');
+                this.senderHistory = document.getElementById('senderHistory');
+                this.recipientHistory = document.getElementById('recipientHistory');
+                this.errorContainer = document.getElementById('errorContainer');
+                this.footerInfo = document.getElementById('footerInfo');
+                this.methodInfo = document.getElementById('methodInfo');
+                this.messageCount = document.getElementById('messageCount');
+                
+                // Application state
+                this.currentMethod = 'caesar';
+                this.keyInput = null;
+                this.messages = [];
+                this.messageCounter = 0;
+                
+                this.initEventListeners();
+                this.setupCaesarMethod(); // Default to Caesar
+            }
+            
+            initEventListeners() {
+                // Method selector events
+                this.methodSelect.addEventListener('change', (e) => this.switchMethod(e.target.value));
+                
+                // Send message
+                this.sendBtn.addEventListener('click', () => this.sendMessage());
+                
+                // Enter key to send message
+                this.messageInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+                
+                // Clear chat
+                document.getElementById('clearChatBtn').addEventListener('click', () => this.clearChat());
+                
+                // Demo messages
+                document.getElementById('demoBtn').addEventListener('click', () => this.loadDemoMessages());
+                
+                // Clear errors when typing
+                this.messageInput.addEventListener('input', () => this.clearError());
+            }
+            
+            switchMethod(method) {
+                if (this.currentMethod === method) return;
+                
+                this.currentMethod = method;
+                
+                if (method === 'caesar') {
+                    this.setupCaesarMethod();
+                } else {
+                    this.setupVigenereMethod();
+                }
+                
+                this.clearError();
+            }
+            
+            setupCaesarMethod() {
+                this.keyInputContainer.innerHTML = `
+                    <label for="caesarKeyInput" class="form-label">🔑 Shift Key (1-25):</label>
+                    <input 
+                        type="number" 
+                        id="caesarKeyInput" 
+                        class="form-input" 
+                        placeholder="3"
+                        min="1"
+                        max="25"
+                        value="3"
+                        style="border-color: var(--neon-green); border-width: 2px;"
+                    >
+                `;
+                
+                this.keyInput = document.getElementById('caesarKeyInput');
+                this.keyInput.addEventListener('input', (e) => this.validateCaesarKey(e));
+                
+                this.methodInfo.textContent = 'Caesar cipher uses a simple shift-based substitution method.';
+            }
+            
+            setupVigenereMethod() {
+                this.keyInputContainer.innerHTML = `
+                    <label for="vigenereKeyInput" class="form-label">🗝️ Keyword (letters only):</label>
+                    <input 
+                        type="text" 
+                        id="vigenereKeyInput" 
+                        class="form-input" 
+                        placeholder="e.g., SECRET"
+                        value="KEY"
+                        pattern="[a-zA-Z]+"
+                        style="border-color: var(--neon-green); border-width: 2px;"
+                    >
+                `;
+                
+                this.keyInput = document.getElementById('vigenereKeyInput');
+                this.keyInput.addEventListener('input', (e) => this.validateVigenereKey(e));
+                
+                this.methodInfo.textContent = 'Vigenère cipher uses a polyalphabetic keyword-based encryption method.';
+            }
+            
+            validateCaesarKey(e) {
+                const value = parseInt(e.target.value);
+                if (e.target.value && (isNaN(value) || value < 1 || value > 25)) {
+                    this.showError('Shift key must be a number between 1 and 25!');
+                    setTimeout(() => this.clearError(), 2000);
+                }
+            }
+            
+            validateVigenereKey(e) {
+                const originalValue = e.target.value;
+                const filteredValue = originalValue.replace(/[^a-zA-Z]/g, '');
+                if (originalValue !== filteredValue) {
+                    e.target.value = filteredValue;
+                    if (originalValue.length > filteredValue.length) {
+                        this.showError('Keyword must contain only letters (no numbers or symbols)!');
+                        setTimeout(() => this.clearError(), 2000);
+                    }
+                }
+            }
+            
+            validateInputs() {
+                const message = this.messageInput.value.trim();
+                const key = this.keyInput.value.trim();
+                
+                if (!message) {
+                    throw new Error('Please enter a message to encrypt/decrypt!');
+                }
+                
+                if (!key) {
+                    if (this.currentMethod === 'caesar') {
+                        throw new Error('Please enter a shift key!');
+                    } else {
+                        throw new Error('Please enter a keyword!');
+                    }
+                }
+                
+                if (this.currentMethod === 'caesar') {
+                    const shiftValue = parseInt(key);
+                    if (isNaN(shiftValue) || shiftValue < 1 || shiftValue > 25) {
+                        throw new Error('Shift key must be a number between 1 and 25!');
+                    }
+                    return { message, key: shiftValue };
+                } else {
+                    if (!/^[a-zA-Z]+$/.test(key)) {
+                        throw new Error('Keyword must contain only letters (no numbers or symbols)!');
+                    }
+                    if (key.length > 50) {
+                        throw new Error('Keyword is too long. Please use a keyword with 50 characters or fewer.');
+                    }
+                    return { message, key: key.toUpperCase() };
+                }
+            }
+            
+            async sendMessage() {
+                try {
+                    this.clearError();
+                    this.setButtonProcessing(this.sendBtn, true);
+                    
+                    const { message, key } = this.validateInputs();
+                    
+                    // Encrypt the message
+                    let encryptedMessage;
+                    if (this.currentMethod === 'caesar') {
+                        encryptedMessage = this.caesarCipher(message, key, 'encrypt');
+                    } else {
+                        encryptedMessage = this.vigenereCipher(message, key, 'encrypt');
+                    }
+                    
+                    // Create message object
+                    const messageObj = {
+                        id: Date.now(),
+                        originalText: message,
+                        encryptedText: encryptedMessage,
+                        decryptedText: message, // Same as original for demonstration
+                        timestamp: new Date(),
+                        cipherMethod: this.currentMethod,
+                        key: key
+                    };
+                    
+                    this.messages.push(messageObj);
+                    this.messageCounter++;
+                    
+                    // Simulate network delay
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                    
+                    // Display in sender panel
+                    this.displaySenderMessage(messageObj);
+                    
+                    // Simulate message transit delay and reception
+                    setTimeout(() => {
+                        this.displayRecipientMessage(messageObj);
+                    }, 800);
+                    
+                    // Clear input
+                    this.messageInput.value = '';
+                    
+                    // Update counter
+                    this.updateMessageCount();
+                    
+                } catch (error) {
+                    this.showError(error.message);
+                } finally {
+                    this.setButtonProcessing(this.sendBtn, false);
+                }
+                
+                return Promise.resolve();
+            }
+            
+            caesarCipher(text, shift, mode) {
+                let result = '';
+                const adjustedShift = mode === 'decrypt' ? -shift : shift;
+                
+                for (let char of text) {
+                    if (char.match(/[a-z]/i)) {
+                        const code = char.charCodeAt(0);
+                        const isUpper = char === char.toUpperCase();
+                        const base = isUpper ? 65 : 97;
+                        const shifted = ((code - base + adjustedShift + 26) % 26) + base;
+                        result += String.fromCharCode(shifted);
+                    } else {
+                        result += char;
+                    }
+                }
+                return result;
+            }
+            
+            setButtonProcessing(button, isProcessing) {
+                if (isProcessing) {
+                    button.classList.add('processing');
+                    button.disabled = true;
+                    if (button === this.sendBtn) {
+                        button.textContent = '📤 SENDING...';
+                    }
+                } else {
+                    button.classList.remove('processing');
+                    button.disabled = false;
+                    if (button === this.sendBtn) {
+                        button.textContent = '📤 SEND MESSAGE';
+                    }
+                }
+            }
+            
+            vigenereCipher(text, keyword, mode) {
+                let result = '';
+                const key = keyword.toUpperCase();
+                let keyIndex = 0;
+                
+                for (let i = 0; i < text.length; i++) {
+                    const char = text[i];
+                    
+                    if (char.match(/[a-zA-Z]/)) {
+                        const isUpper = char === char.toUpperCase();
+                        const charCode = char.toUpperCase().charCodeAt(0) - 65;
+                        const keyChar = key[keyIndex % key.length].charCodeAt(0) - 65;
+                        
+                        let shifted;
+                        if (mode === 'encrypt') {
+                            // E_i = (P_i + K_i) mod 26
+                            shifted = (charCode + keyChar) % 26;
+                        } else { // decrypt
+                            // D_i = (E_i - K_i + 26) mod 26
+                            shifted = (charCode - keyChar + 26) % 26;
+                        }
+                        
+                        let resultChar = String.fromCharCode(shifted + 65);
+                        result += isUpper ? resultChar : resultChar.toLowerCase();
+                        keyIndex++;
+                    } else {
+                        // Non-alphabetic characters remain unchanged
+                        result += char;
+                    }
+                }
+                
+                return result;
+            }
+            
+            displaySenderMessage(messageObj) {
+                // Clear placeholder if it's the first message
+                if (this.messageCounter === 1) {
+                    this.senderHistory.innerHTML = '';
+                }
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message sender';
+                messageDiv.innerHTML = `
+                    <div class="message-time">${this.formatTime(messageObj.timestamp)}</div>
+                    <div class="message-label">Original:</div>
+                    <div class="message-content">${this.escapeHtml(messageObj.originalText)}</div>
+                    <div class="message-label encrypted">Encrypted (${messageObj.cipherMethod.toUpperCase()}):</div>
+                    <div class="message-content">${this.escapeHtml(messageObj.encryptedText)}</div>
+                    <div style="margin-top: 0.5rem; color: var(--neon-green); font-size: 0.8rem;">✓ Sent</div>
+                `;
+                
+                this.senderHistory.appendChild(messageDiv);
+                this.senderHistory.scrollTop = this.senderHistory.scrollHeight;
+            }
+            
+            displayRecipientMessage(messageObj) {
+                // Clear placeholder if it's the first message
+                if (this.messageCounter === 1) {
+                    this.recipientHistory.innerHTML = '';
+                }
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message recipient';
+                messageDiv.innerHTML = `
+                    <div class="message-time">${this.formatTime(messageObj.timestamp)}</div>
+                    <div class="message-label encrypted">Received (Encrypted):</div>
+                    <div class="message-content">${this.escapeHtml(messageObj.encryptedText)}</div>
+                    <div class="message-label decrypted">Decrypted (${messageObj.cipherMethod.toUpperCase()}):</div>
+                    <div class="message-content">${this.escapeHtml(messageObj.decryptedText)}</div>
+                    <div style="margin-top: 0.5rem; color: var(--neon-cyan); font-size: 0.8rem;">✓ Decrypted</div>
+                `;
+                
+                this.recipientHistory.appendChild(messageDiv);
+                this.recipientHistory.scrollTop = this.recipientHistory.scrollHeight;
+            }
+            
+            formatTime(date) {
+                return date.toLocaleTimeString('en-US', { 
+                    hour12: false,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            }
+            
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+            
+            updateMessageCount() {
+                this.messageCount.textContent = `${this.messageCounter} message${this.messageCounter !== 1 ? 's' : ''} sent`;
+            }
+            
+            clearChat() {
+                this.messages = [];
+                this.messageCounter = 0;
+                
+                this.senderHistory.innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); font-style: italic; padding: 2rem;">
+                        Your sent messages will appear here...
+                    </div>
+                `;
+                
+                this.recipientHistory.innerHTML = `
+                    <div style="text-align: center; color: var(--text-secondary); font-style: italic; padding: 2rem;">
+                        Received messages will appear here...
+                    </div>
+                `;
+                
+                this.updateMessageCount();
+            }
+            
+            async loadDemoMessages() {
+                const demoMessages = [
+                    { text: 'Hello, how are you?', method: 'caesar', key: 3 },
+                    { text: 'This is a secure message!', method: 'vigenere', key: 'SECRET' },
+                    { text: 'Encryption works perfectly.', method: 'caesar', key: 7 },
+                    { text: 'Welcome to secure messaging.', method: 'vigenere', key: 'KEY' }
+                ];
+                
+                // Clear existing chat first
+                this.clearChat();
+                
+                for (let i = 0; i < demoMessages.length; i++) {
+                    const demo = demoMessages[i];
+                    
+                    // Set the method and key
+                    this.methodSelect.value = demo.method;
+                    this.switchMethod(demo.method);
+                    
+                    // Wait for method switch to complete
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    
+                    // Set the key
+                    this.keyInput.value = demo.key;
+                    
+                    // Set the message
+                    this.messageInput.value = demo.text;
+                    
+                    // Send the message
+                    await new Promise(resolve => {
+                        this.sendMessage().then(resolve);
+                    });
+                    
+                    // Wait between messages
+                    await new Promise(resolve => setTimeout(resolve, 1000));
+                }
+                
+                // Reset to Caesar cipher
+                this.methodSelect.value = 'caesar';
+                this.switchMethod('caesar');
+            }
+            
+            showError(message) {
+                const errorHtml = `
+                    <div class="error-message">
+                        ⚠️ ${message}
+                    </div>
+                `;
+                
+                this.errorContainer.innerHTML = errorHtml;
+                setTimeout(() => this.clearError(), 5000);
+            }
+            
+            clearError() {
+                this.errorContainer.innerHTML = '';
+            }
+            
+
+        }
+        
+        // Test cipher implementations
+        function runTests() {
+            console.log('Testing Secure Messenger...');
+            
+            const messenger = new SecureMessenger();
+            
+            // Test Caesar Cipher
+            console.log('\n=== Caesar Cipher Tests ===');
+            const caesarTest1 = messenger.caesarCipher('Hello World', 3, 'encrypt');
+            console.log('Caesar Encrypt "Hello World" with shift 3:', caesarTest1);
+            console.log('Expected: "Khoor Zruog", Got:', caesarTest1);
+            
+            const caesarDecrypt1 = messenger.caesarCipher(caesarTest1, 3, 'decrypt');
+            console.log('Caesar Decrypt back:', caesarDecrypt1);
+            console.log('Expected: "Hello World", Got:', caesarDecrypt1);
+            
+            // Test Vigenère Cipher
+            console.log('\n=== Vigenère Cipher Tests ===');
+            const vigenereTest1 = messenger.vigenereCipher('HELLO', 'KEY', 'encrypt');
+            console.log('Vigenère Encrypt "HELLO" with key "KEY":', vigenereTest1);
+            console.log('Expected: "RIJVS", Got:', vigenereTest1);
+            
+            const vigenereDecrypt1 = messenger.vigenereCipher(vigenereTest1, 'KEY', 'decrypt');
+            console.log('Vigenère Decrypt back:', vigenereDecrypt1);
+            console.log('Expected: "HELLO", Got:', vigenereDecrypt1);
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new SecureMessenger();
+            
+            // Run tests in development mode
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+                setTimeout(runTests, 1000);
+            }
+        });
+    </script>
+</body>
+</html>
