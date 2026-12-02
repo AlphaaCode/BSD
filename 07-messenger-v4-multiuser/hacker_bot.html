@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GHOST_PROTOCOL // INTERCEPTOR</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Share Tech Mono', monospace;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: rgba(0, 255, 0, 0.3);
+            opacity: 0.4;
+            animation: scan 3s linear infinite;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes scan {
+            0% {
+                top: -5px;
+            }
+
+            100% {
+                top: 100vh;
+            }
+        }
+
+        .header {
+            border-bottom: 1px solid #0f0;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #050505;
+        }
+
+        .title {
+            font-size: 24px;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        .status {
+            font-size: 14px;
+            color: #0f0;
+        }
+
+        .status.active {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .terminal {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .terminal::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .terminal::-webkit-scrollbar-track {
+            background: #000;
+        }
+
+        .terminal::-webkit-scrollbar-thumb {
+            background: #0f0;
+            border: 1px solid #000;
+        }
+
+        .log-entry {
+            margin-bottom: 15px;
+            border-left: 2px solid #0f0;
+            padding-left: 10px;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .timestamp {
+            color: #005500;
+            font-size: 12px;
+        }
+
+        .encrypted-text {
+            color: #ff0000;
+            word-break: break-all;
+        }
+
+        .decrypted-text {
+            color: #0f0;
+            font-weight: bold;
+            text-shadow: 0 0 5px #0f0;
+            margin-top: 5px;
+        }
+
+        .cracking-process {
+            color: #888;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .success-badge {
+            background: #0f0;
+            color: #000;
+            padding: 2px 5px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(rgba(0, 255, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 0, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scan-line"></div>
+    <div class="grid-bg"></div>
+
+    <div class="header">
+        <div class="title">GHOST_PROTOCOL // V4.0</div>
+        <div class="status active" id="connectionStatus">WAITING FOR TARGET...</div>
+    </div>
+
+    <div class="terminal" id="terminal">
+        <div class="log-entry">
+            <div class="timestamp">SYSTEM_INIT</div>
+            <div>> INITIALIZING INTERCEPTOR MODULE...</div>
+            <div>> LOADING DICTIONARY ATTACK VECTORS...</div>
+            <div>> LISTENING ON PORT 8764...</div>
+        </div>
+    </div>
+
+    <script>
+        // Common English words for frequency analysis
+        const COMMON_WORDS = new Set([
+            "the", "be", "to", "of", "and", "a", "in", "that", "have", "i",
+            "it", "for", "not", "on", "with", "he", "as", "you", "do", "at",
+            "this", "but", "his", "by", "from", "they", "we", "say", "her", "she",
+            "or", "an", "will", "my", "one", "all", "would", "there", "their", "what",
+            "so", "up", "out", "if", "about", "who", "get", "which", "go", "me",
+            "hello", "hi", "hey", "test", "message", "how", "are", "is", "am", "thanks"
+        ]);
+
+        const terminal = document.getElementById('terminal');
+        const status = document.getElementById('connectionStatus');
+
+        function log(html) {
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerHTML = html;
+            terminal.appendChild(div);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function caesarDecrypt(text, shift) {
+            let result = '';
+            shift = (26 - shift) % 26; // Convert decrypt shift to forward shift
+            for (let char of text) {
+                if (char.match(/[a-z]/i)) {
+                    const code = char.charCodeAt(0);
+                    const isUpper = char === char.toUpperCase();
+                    const base = isUpper ? 65 : 97;
+                    const shifted = ((code - base + shift) % 26 + 26) % 26 + base;
+                    result += String.fromCharCode(shifted);
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        function scoreText(text) {
+            let score = 0;
+            const words = text.toLowerCase().split(/[^a-z]+/);
+            for (let word of words) {
+                if (COMMON_WORDS.has(word)) score += 1;
+                if (word.length > 3) score += 0.1; // Bonus for longer valid-looking words
+            }
+            return score;
+        }
+
+        async function crackCaesar(encrypted) {
+            let bestScore = -1;
+            let bestShift = 0;
+            let bestText = "";
+
+            // Simulate "processing" time for effect
+            const processingId = `proc-${Date.now()}`;
+            log(`
+                <div class="timestamp">${new Date().toLocaleTimeString()}</div>
+                <div>> INTERCEPTED ENCRYPTED PACKET</div>
+                <div class="encrypted-text">${encrypted}</div>
+                <div id="${processingId}" class="cracking-process">> BRUTE FORCING... 0%</div>
+            `);
+
+            const procEl = document.getElementById(processingId);
+
+            // Try all shifts
+            for (let shift = 0; shift < 26; shift++) {
+                const decrypted = caesarDecrypt(encrypted, shift);
+                const score = scoreText(decrypted);
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestShift = shift;
+                    bestText = decrypted;
+                }
+
+                // Visual effect: show progress every few iterations
+                if (shift % 5 === 0) {
+                    procEl.innerHTML = `> BRUTE FORCING... ${Math.round((shift / 26) * 100)}% | TRYING SHIFT ${shift}: ${decrypted.substring(0, 20)}...`;
+                    await new Promise(r => setTimeout(r, 50)); // Artificial delay
+                }
+            }
+
+            // Final result
+            procEl.innerHTML = `> CRACK COMPLETE. CONFIDENCE: ${(bestScore * 10).toFixed(1)}%`;
+
+            log(`
+                <div class="timestamp">${new Date().toLocaleTimeString()}</div>
+                <div><span class="success-badge">SUCCESS</span> KEY FOUND: ${bestShift}</div>
+                <div class="decrypted-text">>> ${bestText}</div>
+            `);
+        }
+
+        // WebSocket Connection
+        const ws = new WebSocket('ws://localhost:8764');
+
+        ws.onopen = () => {
+            status.textContent = "CONNECTED // MONITORING TRAFFIC";
+            status.style.color = "#0f0";
+            log(`<div class="timestamp">${new Date().toLocaleTimeString()}</div><div>> UPLINK ESTABLISHED. WAITING FOR TARGETS...</div>`);
+        };
+
+        ws.onclose = () => {
+            status.textContent = "CONNECTION LOST // RETRYING...";
+            status.style.color = "#f00";
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+
+            if (data.type === 'encrypted_message') {
+                if (data.method === 'caesar') {
+                    crackCaesar(data.encrypted);
+                } else {
+                    log(`
+                        <div class="timestamp">${new Date().toLocaleTimeString()}</div>
+                        <div>> IGNORED PACKET: ${data.method.toUpperCase()} ENCRYPTION (NOT SUPPORTED)</div>
+                    `);
+                }
+            }
+        };
+
+    </script>
+</body>
+
+</html>

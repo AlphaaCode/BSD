@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Encrypted Messenger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(26, 31, 58, 0.95);
+            box-shadow: 0 0 50px rgba(0, 217, 255, 0.3);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #00d9ff 0%, #b829ff 100%);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .connection-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.connected {
+            background: #39ff14;
+        }
+
+        .status-dot.disconnected {
+            background: #ff6b6b;
+            animation: none;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: rgba(10, 14, 39, 0.5);
+        }
+
+        .chat-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-area::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .chat-area::-webkit-scrollbar-thumb {
+            background: #00d9ff;
+            border-radius: 4px;
+        }
+
+        /* Messages */
+        .message-wrapper {
+            display: flex;
+            margin-bottom: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-wrapper.own {
+            justify-content: flex-end;
+        }
+
+        .message-wrapper.other {
+            justify-content: flex-start;
+        }
+
+        .message {
+            max-width: 60%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .message.own {
+            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
+            color: #000;
+        }
+
+        .message.other {
+            background: rgba(184, 41, 255, 0.3);
+            border: 1px solid #b829ff;
+            color: #fff;
+        }
+
+        .message-sender {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            opacity: 0.8;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .cipher-badge {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 9px;
+            text-transform: uppercase;
+        }
+
+        .system-message {
+            text-align: center;
+            color: #a0aec0;
+            font-size: 12px;
+            padding: 8px;
+            margin: 10px 0;
+            font-style: italic;
+        }
+
+        /* Input Area */
+        .input-area {
+            background: rgba(26, 31, 58, 0.95);
+            padding: 15px 20px;
+            border-top: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        .cipher-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .cipher-selector select,
+        .cipher-selector input {
+            padding: 8px 12px;
+            background: rgba(10, 14, 39, 0.8);
+            border: 1px solid #39ff14;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        .cipher-selector select {
+            flex: 1;
+        }
+
+        .cipher-selector input {
+            flex: 2;
+        }
+
+        .message-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            background: rgba(10, 14, 39, 0.8);
+            border: 2px solid #00d9ff;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 14px;
+            resize: none;
+            min-height: 45px;
+            max-height: 120px;
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: #39ff14;
+            box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
+        }
+
+        .send-button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #39ff14 0%, #2dd10f 100%);
+            color: #000;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(57, 255, 20, 0.6);
+        }
+
+        .send-button:disabled {
+            background: #4a5568;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Toggle Views */
+        .view-toggle {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid #00d9ff;
+            border-radius: 6px;
+            color: #00d9ff;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: #00d9ff;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .message-detail {
+            font-size: 11px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.8;
+        }
+
+        .typing-indicator {
+            color: #39ff14;
+            font-size: 12px;
+            font-style: italic;
+            padding: 5px 20px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🔐 Ultimate Encrypted Messenger</h1>
+            <div class="connection-badge">
+                <div class="status-dot disconnected" id="statusDot"></div>
+                <span id="statusText">Connecting...</span>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <div class="system-message">Welcome to Ultimate Encrypted Messenger</div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <!-- View Toggle -->
+            <div class="view-toggle">
+                <button class="toggle-btn active" onclick="setView('simple')">💬 Simple View</button>
+                <button class="toggle-btn" onclick="setView('detailed')">🔍 Detailed View</button>
+            </div>
+
+            <!-- Cipher Config -->
+            <div class="cipher-selector">
+                <select id="cipherMethod">
+                    <option value="caesar">Caesar</option>
+                    <option value="vigenere">Vigenère</option>
+                    <option value="substitution">Substitution</option>
+                    <option value="transposition">Transposition</option>
+                </select>
+                <input type="text" id="encryptionKey" value="3" placeholder="Encryption key">
+            </div>
+
+            <!-- Message Input -->
+            <div class="message-input-wrapper">
+                <textarea class="message-input" id="messageInput" placeholder="Type your message..."
+                    rows="1"></textarea>
+                <button class="send-button" id="sendButton" onclick="sendMessage()" disabled>
+                    SEND
+                </button>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let isConnected = false;
+        let myClientId = null;
+        let currentView = 'simple';
+        let typingTimeout = null;
+
+        // Connect WebSocket
+        function connectWebSocket() {
+            ws = new WebSocket('ws://localhost:8764');
+
+            ws.onopen = function () {
+                isConnected = true;
+                document.getElementById('statusDot').className = 'status-dot connected';
+                document.getElementById('statusText').textContent = 'Connected';
+                document.getElementById('sendButton').disabled = false;
+            };
+
+            ws.onmessage = function (event) {
+                const data = JSON.parse(event.data);
+
+                if (data.type === 'connection') {
+                    myClientId = data.client_id;
+                    document.getElementById('statusText').textContent = data.client_id;
+                } else if (data.type === 'encrypted_message') {
+                    displayMessage(data);
+                } else if (data.type === 'system_message') {
+                    displaySystemMessage(data.message);
+                } else if (data.type === 'typing') {
+                    showTypingIndicator(data.sender);
+                }
+            };
+
+            ws.onclose = function () {
+                isConnected = false;
+                document.getElementById('statusDot').className = 'status-dot disconnected';
+                document.getElementById('statusText').textContent = 'Disconnected';
+                document.getElementById('sendButton').disabled = true;
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        // Set view mode
+        function setView(mode) {
+            currentView = mode;
+            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Cipher functions
+        function caesarCipher(text, shift, mode = 'encrypt') {
+            let result = '';
+            shift = parseInt(shift) * (mode === 'decrypt' ? -1 : 1);
+            for (let char of text) {
+                if (char.match(/[a-z]/i)) {
+                    const code = char.charCodeAt(0);
+                    const isUpper = char === char.toUpperCase();
+                    const base = isUpper ? 65 : 97;
+                    const shifted = ((code - base + shift) % 26 + 26) % 26 + base;
+                    result += String.fromCharCode(shifted);
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        function vigenereCipher(text, keyword, mode = 'encrypt') {
+            let result = '';
+            const key = keyword.toUpperCase();
+            let keyIndex = 0;
+            for (let char of text) {
+                if (char.match(/[a-z]/i)) {
+                    const isUpper = char === char.toUpperCase();
+                    const charCode = char.toUpperCase().charCodeAt(0) - 65;
+                    const keyChar = key[keyIndex % key.length].charCodeAt(0) - 65;
+                    const shifted = mode === 'encrypt'
+                        ? (charCode + keyChar) % 26
+                        : (charCode - keyChar + 26) % 26;
+                    let resultChar = String.fromCharCode(shifted + 65);
+                    result += isUpper ? resultChar : resultChar.toLowerCase();
+                    keyIndex++;
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        function substitutionCipher(text, cipherAlphabet, mode = 'encrypt') {
+            const plainAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const cipher = cipherAlphabet.toUpperCase();
+            let result = '';
+            for (let char of text) {
+                if (char.match(/[a-z]/i)) {
+                    const isUpper = char === char.toUpperCase();
+                    const index = mode === 'encrypt'
+                        ? plainAlphabet.indexOf(char.toUpperCase())
+                        : cipher.indexOf(char.toUpperCase());
+                    if (index !== -1) {
+                        const newChar = mode === 'encrypt' ? cipher[index] : plainAlphabet[index];
+                        result += isUpper ? newChar : newChar.toLowerCase();
+                    }
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        function transpositionCipher(text, keyword, mode = 'encrypt') {
+            if (mode === 'encrypt') {
+                const key = keyword.toUpperCase();
+                const n = key.length;
+                const cleanText = text.replace(/\s/g, '');
+                const paddedText = cleanText + '_'.repeat((n - cleanText.length % n) % n);
+                const cols = Array.from({ length: n }, (_, i) => i).sort((a, b) => key[a].localeCompare(key[b]));
+                const rows = [];
+                for (let i = 0; i < paddedText.length; i += n) {
+                    rows.push(paddedText.slice(i, i + n));
+                }
+                let result = '';
+                for (let col of cols) {
+                    for (let row of rows) {
+                        result += row[col] || '';
+                    }
+                }
+                return result;
+            } else {
+                const key = keyword.toUpperCase();
+                const n = key.length;
+                const numRows = Math.ceil(text.length / n);
+                const cols = Array.from({ length: n }, (_, i) => i).sort((a, b) => key[a].localeCompare(key[b]));
+                const colLengths = cols.map(() => numRows);
+                const totalPadding = n * numRows - text.length;
+                for (let i = 0; i < totalPadding; i++) {
+                    colLengths[colLengths.length - 1 - i]--;
+                }
+                const columns = [];
+                let pos = 0;
+                for (let i = 0; i < n; i++) {
+                    const len = colLengths[i];
+                    columns[cols[i]] = text.substr(pos, len);
+                    pos += len;
+                }
+                let result = '';
+                for (let row = 0; row < numRows; row++) {
+                    for (let col = 0; col < n; col++) {
+                        if (row < columns[col].length) {
+                            result += columns[col][row];
+                        }
+                    }
+                }
+                return result.replace(/_/g, '');
+            }
+        }
+
+        // Send message
+        function sendMessage() {
+            if (!isConnected) return;
+
+            const message = document.getElementById('messageInput').value.trim();
+            if (!message) return;
+
+            const method = document.getElementById('cipherMethod').value;
+            const key = document.getElementById('encryptionKey').value.trim();
+
+            // Encrypt
+            let encrypted;
+            if (method === 'caesar') encrypted = caesarCipher(message, key);
+            else if (method === 'vigenere') encrypted = vigenereCipher(message, key);
+            else if (method === 'substitution') encrypted = substitutionCipher(message, key);
+            else if (method === 'transposition') encrypted = transpositionCipher(message, key);
+
+            const data = {
+                type: 'encrypted_message',
+                original: null, // Don't send original
+                encrypted: encrypted,
+                method: method,
+                // key: key, // SECURITY UPGRADE: Don't send key!
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            ws.send(JSON.stringify(data));
+            document.getElementById('messageInput').value = '';
+        }
+
+        // Display message
+        function displayMessage(data) {
+            const isOwn = data.sender_id === myClientId;
+
+            // Decrypt using LOCAL key (Pre-Shared Key Model)
+            let decrypted = data.encrypted; // Default to showing encrypted if key fails
+            const localKey = document.getElementById('encryptionKey').value.trim();
+
+            if (!isOwn || isOwn) {
+                try {
+                    if (data.method === 'caesar') decrypted = caesarCipher(data.encrypted, localKey, 'decrypt');
+                    else if (data.method === 'vigenere') decrypted = vigenereCipher(data.encrypted, localKey, 'decrypt');
+                    else if (data.method === 'substitution') decrypted = substitutionCipher(data.encrypted, localKey, 'decrypt');
+                    else if (data.method === 'transposition') decrypted = transpositionCipher(data.encrypted, localKey, 'decrypt');
+                } catch (e) {
+                    decrypted = "??? (Decryption Failed)";
+                }
+            }
+
+            const chatArea = document.getElementById('chatArea');
+            const wrapper = document.createElement('div');
+            wrapper.className = `message-wrapper ${isOwn ? 'own' : 'other'}`;
+
+            let detailHtml = '';
+            if (currentView === 'detailed') {
+                detailHtml = `
+                    <div class="message-detail">
+                        ${!isOwn ? `<div>🔐 Encrypted: ${data.encrypted}</div>` : ''}
+                        <div>🔑 Decrypted with Key: ${localKey}</div>
+                    </div>
+                `;
+            }
+
+            wrapper.innerHTML = `
+                <div class="message ${isOwn ? 'own' : 'other'}">
+                    ${!isOwn ? `<div class="message-sender">${data.sender}</div>` : ''}
+                    <div class="message-text">${decrypted}</div>
+                    <div class="message-meta">
+                        <span class="cipher-badge">${data.method}</span>
+                        <span>${data.timestamp}</span>
+                    </div>
+                    ${detailHtml}
+                </div>
+            `;
+
+            chatArea.appendChild(wrapper);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Display system message
+        function displaySystemMessage(message) {
+            const chatArea = document.getElementById('chatArea');
+            const div = document.createElement('div');
+            div.className = 'system-message';
+            div.textContent = message;
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Show typing indicator
+        function showTypingIndicator(sender) {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.textContent = `${sender} is typing...`;
+            indicator.style.display = 'block';
+
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                indicator.style.display = 'none';
+            }, 3000);
+        }
+
+        // Typing detection
+        document.getElementById('messageInput').addEventListener('input', function () {
+            if (isConnected && this.value.length > 0) {
+                ws.send(JSON.stringify({ type: 'typing' }));
+            }
+        });
+
+        // Enter to send
+        document.getElementById('messageInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        document.getElementById('messageInput').addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+
+        // Connect on load
+        window.addEventListener('load', connectWebSocket);
+    </script>
+</body>
+
+</html>
