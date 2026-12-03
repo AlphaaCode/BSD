@@ -1,0 +1,6 @@
+# Created by server_v5.py on its first start: the accounts (password hashes) and the messages.
+# Real users never go into git.
+users.json
+chats.json
+users.json.*.tmp
+chats.json.*.tmp

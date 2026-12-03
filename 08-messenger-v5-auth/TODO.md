@@ -1,5 +1,12 @@
-## refrech pb : when i refrech the page its auto logout try to keep the user connected not lose his connection each time he refrech
-## notification pb
-## profile picture : the user can change his profile pic
-# all possible files : the user can send all profile form (png,jpeg,txt...)
-# 
+# TP08 — liste de tâches
+
+## Fait (corrections)
+
+- ~~refresh pb : rafraîchir la page déconnecte~~ : chaque onglet garde son jeton de session (`sessionStorage`),
+  un rafraîchissement reconnecte tout seul ; deux onglets ne se mélangent plus.
+- ~~notification pb~~ : pastille avec le nombre de messages non lus + avis « New message from … ».
+
+## Plus tard (hors du sujet de ce TP : comptes et mots de passe)
+
+- Photo de profil : l'utilisateur peut changer sa photo.
+- Envoi de fichiers (png, jpeg, txt…).

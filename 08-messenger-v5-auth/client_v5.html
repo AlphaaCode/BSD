@@ -1,1152 +1,536 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alpha Chat Messenger V5</title>
-    <style>
-        :root {
-            --bg-color: #0f0c29;
-            --bg-gradient: linear-gradient(to right, #24243e, #302b63, #0f0c29);
-            --glass-bg: rgba(255, 255, 255, 0.1);
-            --glass-border: rgba(255, 255, 255, 0.2);
-            --primary: #00d9ff;
-            --accent: #ff00cc;
-            --text: #ffffff;
-            --text-dim: #a0a0a0;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background: var(--bg-gradient);
-            color: var(--text);
-            height: 100vh;
-            display: flex;
-            overflow: hidden;
-        }
-
-        /* --- AUTH SCREEN --- */
-        #auth-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: var(--bg-gradient);
-            z-index: 1000;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .auth-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(10px);
-            padding: 2rem;
-            border-radius: 15px;
-            border: 1px solid var(--glass-border);
-            width: 350px;
-            text-align: center;
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-        }
-
-        .auth-card h1 {
-            margin-bottom: 1.5rem;
-            color: var(--primary);
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--glass-border);
-            border-radius: 5px;
-            color: white;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: var(--primary);
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            margin-top: 15px;
-            background: var(--primary);
-            border: none;
-            border-radius: 5px;
-            color: #000;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        button:hover {
-            background: #00b5d6;
-        }
-
-        .switch-auth {
-            margin-top: 15px;
-            font-size: 0.9rem;
-            color: var(--text-dim);
-            cursor: pointer;
-        }
-
-        .switch-auth:hover {
-            color: var(--primary);
-        }
-
-        /* --- MAIN APP --- */
-        #app-container {
-            display: none;
-            /* Hidden until login */
-            width: 100%;
-            height: 100%;
-            display: flex;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 280px;
-            background: rgba(0, 0, 0, 0.2);
-            border-right: 1px solid var(--glass-border);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .user-profile-mini {
-            padding: 20px;
-            border-bottom: 1px solid var(--glass-border);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            cursor: pointer;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: #000;
-        }
-
-        .user-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 10px;
-        }
-
-        .user-item {
-            padding: 10px;
-            margin-bottom: 5px;
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transition: 0.2s;
-            position: relative;
-        }
-
-        .user-item:hover {
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .user-item.active {
-            background: rgba(0, 217, 255, 0.1);
-            border-left: 3px solid var(--primary);
-        }
-
-        /* CHAT AREA */
-        .chat-area {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: rgba(0, 0, 0, 0.1);
-        }
-
-        .chat-header {
-            padding: 15px 20px;
-            border-bottom: 1px solid var(--glass-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.2);
-        }
-
-        .messages-container {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .message {
-            max-width: 70%;
-            padding: 12px 16px;
-            border-radius: 15px;
-            position: relative;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .message.own {
-            align-self: flex-end;
-            background: linear-gradient(135deg, var(--primary), #008cff);
-            color: #000;
-            border-bottom-right-radius: 2px;
-        }
-
-        .message.other {
-            align-self: flex-start;
-            background: rgba(255, 255, 255, 0.1);
-            border-bottom-left-radius: 2px;
-        }
-
-        .message-meta {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            margin-bottom: 4px;
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .input-area {
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.2);
-            border-top: 1px solid var(--glass-border);
-        }
-
-        .encryption-controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .encryption-controls select,
-        .encryption-controls input {
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--glass-border);
-            color: white;
-            border-radius: 4px;
-        }
-
-        .msg-input-wrapper {
-            display: flex;
-            gap: 10px;
-        }
-
-        #msg-input {
-            flex: 1;
-            padding: 12px;
-            border-radius: 25px;
-            border: 1px solid var(--glass-border);
-            background: rgba(0, 0, 0, 0.3);
-            color: white;
-        }
-
-        #send-btn {
-            width: auto;
-            padding: 0 25px;
-            margin: 0;
-            border-radius: 25px;
-        }
-
-        /* MODAL */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .modal-content {
-            background: #1a1a2e;
-            padding: 30px;
-            border-radius: 15px;
-            width: 400px;
-            border: 1px solid var(--primary);
-        }
-
-        .close-modal {
-            float: right;
-            cursor: pointer;
-            font-size: 1.5rem;
-        }
-
-        /* TOAST NOTIFICATION */
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0, 217, 255, 0.9);
-            color: #000;
-            padding: 15px 25px;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-            transform: translateY(100px);
-            opacity: 0;
-            transition: 0.3s;
-            z-index: 3000;
-            font-weight: bold;
-        }
-
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        /* RED BADGE */
-        .notification-badge {
-            width: 10px;
-            height: 10px;
-            background: #ff0055;
-            border-radius: 50%;
-            box-shadow: 0 0 5px #ff0055;
-            display: none;
-            /* Hidden by default */
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alpha Chat - Messenger v5 - TP08</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%91%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    [hidden] { display: none !important; } /* otherwise "display: grid" below would show hidden blocks */
+    .page { max-width: 1100px; }
+    /* style.css (shared by all TPs) styles text fields only: password and colour fields get the same look here */
+    input[type="password"], input[type="color"] { width: 100%; padding: 0.7rem 0.85rem; font: inherit; color: var(--text);
+      background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: 8px; }
+    input[type="color"] { height: 2.75rem; padding: 0.25rem; cursor: pointer; }
+    .status { display: inline-block; margin: 0.5rem 0 0; }
+    .alert { overflow-wrap: anywhere; }
+    .row { align-items: flex-start; }
+    .segmented { flex-wrap: wrap; }
+    .check { display: flex; gap: 0.5rem; align-items: center; margin: 0.25rem 0 0.5rem; color: var(--muted); }
+    #auth { max-width: 30rem; margin: 0 auto; }
+    #auth .segmented { margin: 0 0 1rem; }
+    .layout { display: grid; gap: 1rem; align-items: start; }
+    @media (min-width: 860px) { .layout { grid-template-columns: 19rem minmax(0, 1fr); } .layout .card + .card { margin-top: 0; } }
+    .side { display: grid; gap: 1rem; }
+    .me { display: flex; gap: 0.75rem; align-items: center; margin: 0 0 0.75rem; }
+    .avatar { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center;
+              font-weight: 700; color: var(--ink); border: 2px solid var(--border-strong); }
+    .who-name { font-weight: 600; overflow-wrap: anywhere; }
+    .handle, .bio { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+    .buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .people { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+    .people button { width: 100%; display: flex; gap: 0.6rem; align-items: center; text-align: left; padding: 0.45rem 0.6rem;
+                     border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+                     font: inherit; cursor: pointer; }
+    .people button[aria-current="true"] { border-color: var(--cyan); background: #12324a; }
+    .people .avatar { width: 2rem; height: 2rem; font-size: 0.9rem; }
+    .people .grow { flex: 1; min-width: 0; }
+    .badge { flex: none; min-width: 1.4rem; padding: 0 0.35rem; border-radius: 999px; background: var(--warn); color: var(--ink);
+             font-size: 0.8rem; font-weight: 700; text-align: center; }
+    .chat { max-height: 55vh; overflow-y: auto; padding: 0.25rem; margin: 0 0 0.75rem;
+            border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    .bubble { max-width: 85%; margin: 0.5rem; padding: 0.55rem 0.8rem; border-radius: 10px; background: var(--surface-2); overflow-wrap: anywhere; }
+    .bubble.own { margin-left: auto; background: #12324a; }
+    .meta { color: var(--muted); font-size: 0.8rem; }
+    .meta .who { color: var(--cyan); font-weight: 600; }
+    .text { white-space: pre-wrap; font-family: var(--mono); }
+    .text.plain { color: var(--green); }
+    .text.cipher { color: var(--purple); font-size: 0.9rem; }
+    .text.nokey { color: var(--warn); }
+    .sys { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0.6rem 0; }
+    .preview { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; margin: 0.35rem 0 0; }
+    details.keys { margin: 0 0 0.75rem; }
+    details.keys summary { cursor: pointer; color: var(--cyan); font-weight: 600; margin: 0 0 0.5rem; }
+    .toast { position: fixed; right: 1rem; bottom: 1rem; left: 1rem; max-width: 24rem; margin: 0 0 0 auto; z-index: 10; }
+  </style>
 </head>
-
 <body>
-
-    <!-- AUTH SCREEN -->
-    <div id="auth-screen">
-        <div class="auth-card">
-            transition: 0.2s;
-            position: relative;
-            }
-
-            .user-item:hover {
-            background: rgba(255, 255, 255, 0.05);
-            }
-
-            .user-item.active {
-            background: rgba(0, 217, 255, 0.1);
-            border-left: 3px solid var(--primary);
-            }
-
-            /* CHAT AREA */
-            .chat-area {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: rgba(0, 0, 0, 0.1);
-            }
-
-            .chat-header {
-            padding: 15px 20px;
-            border-bottom: 1px solid var(--glass-border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(0, 0, 0, 0.2);
-            }
-
-            .messages-container {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            }
-
-            .message {
-            max-width: 70%;
-            padding: 12px 16px;
-            border-radius: 15px;
-            position: relative;
-            animation: fadeIn 0.3s ease;
-            }
-
-            @keyframes fadeIn {
-            from {
-            opacity: 0;
-            transform: translateY(10px);
-            }
-
-            to {
-            opacity: 1;
-            transform: translateY(0);
-            }
-            }
-
-            .message.own {
-            align-self: flex-end;
-            background: linear-gradient(135deg, var(--primary), #008cff);
-            color: #000;
-            border-bottom-right-radius: 2px;
-            }
-
-            .message.other {
-            align-self: flex-start;
-            background: rgba(255, 255, 255, 0.1);
-            border-bottom-left-radius: 2px;
-            }
-
-            .message-meta {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            margin-bottom: 4px;
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            }
-
-            .input-area {
-            padding: 20px;
-            background: rgba(0, 0, 0, 0.2);
-            border-top: 1px solid var(--glass-border);
-            }
-
-            .encryption-controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-            }
-
-            .encryption-controls select,
-            .encryption-controls input {
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--glass-border);
-            color: white;
-            border-radius: 4px;
-            }
-
-            .msg-input-wrapper {
-            display: flex;
-            gap: 10px;
-            }
-
-            #msg-input {
-            flex: 1;
-            padding: 12px;
-            border-radius: 25px;
-            border: 1px solid var(--glass-border);
-            background: rgba(0, 0, 0, 0.3);
-            color: white;
-            }
-
-            #send-btn {
-            width: auto;
-            padding: 0 25px;
-            margin: 0;
-            border-radius: 25px;
-            }
-
-            /* MODAL */
-            .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
-            }
-
-            .modal-content {
-            background: #1a1a2e;
-            padding: 30px;
-            border-radius: 15px;
-            width: 400px;
-            border: 1px solid var(--primary);
-            }
-
-            .close-modal {
-            float: right;
-            cursor: pointer;
-            font-size: 1.5rem;
-            }
-
-            /* TOAST NOTIFICATION */
-            .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0, 217, 255, 0.9);
-            color: #000;
-            padding: 15px 25px;
-            border-radius: 10px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-            transform: translateY(100px);
-            opacity: 0;
-            transition: 0.3s;
-            z-index: 3000;
-            font-weight: bold;
-            }
-
-            .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-            }
-
-            /* RED BADGE */
-            .notification-badge {
-            width: 10px;
-            height: 10px;
-            background: #ff0055;
-            border-radius: 50%;
-            box-shadow: 0 0 5px #ff0055;
-            display: none;
-            /* Hidden by default */
-            position: absolute;
-            right: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            }
-            </style>
-            </head>
-
-            <body>
-
-                <!-- AUTH SCREEN -->
-                <div id="auth-screen">
-                    <div class="auth-card">
-                        <h1>Alpha Chat V5</h1>
-                        <div id="login-form">
-                            <input type="text" id="login-username" placeholder="Username">
-                            <input type="password" id="login-password" placeholder="Password">
-                            <button onclick="login()">LOGIN</button>
-                            <p class="switch-auth" onclick="showLogin()">Have an account? Login</p>
-                        </div>
-                        <p id="auth-error" style="color: #ff4444; margin-top: 10px; font-size: 0.9rem;"></p>
-                    </div>
-                </div>
-
-                <!-- MAIN APP -->
-                <div id="app-container">
-                    <!-- SIDEBAR -->
-                    <div class="sidebar">
-                        <div class="user-profile-mini" onclick="openProfileModal()">
-                            <div class="avatar" id="my-avatar">ME</div>
-                            <div>
-                                <div id="my-name" style="font-weight:bold;">Username</div>
-                                <div style="font-size:0.8rem; color:var(--text-dim);">Online</div>
-                            </div>
-                        </div>
-                        <div style="padding: 10px; border-bottom: 1px solid var(--glass-border);">
-                            <button onclick="logout()"
-                                style="margin-top: 0; background: #ff4444; color: white; padding: 8px;">Logout</button>
-                        </div>
-                        <div class="user-list" id="user-list">
-                            <!-- Users will be populated here -->
-                        </div>
-                    </div>
-
-                    <!-- CHAT AREA -->
-                    <div class="chat-area">
-                        <div class="chat-header">
-                            <h2 id="chat-title">Global Chat</h2>
-                            <div style="font-size:0.8rem; color:var(--text-dim);" id="chat-status">Public Channel</div>
-                        </div>
-
-                        <div class="messages-container" id="messages">
-                            <!-- Messages go here -->
-                        </div>
-
-                        <div class="input-area">
-                            <div class="encryption-controls">
-                                <select id="cipher-method">
-                                    <option value="none">No Encryption</option>
-                                    <option value="caesar">Caesar Cipher</option>
-                                    <option value="vigenere">Vigenère Cipher</option>
-                                    <option value="substitution">Substitution</option>
-                                    <option value="transposition">Transposition</option>
-                                </select>
-                                <input type="text" id="cipher-key" placeholder="Secret Key (Required for Encrypted)">
-                            </div>
-                            <div class="msg-input-wrapper">
-                                <input type="text" id="msg-input" placeholder="Type a message..."
-                                    onkeypress="handleEnter(event)">
-                                <button id="send-btn" onclick="sendMessage()">➤</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PROFILE MODAL -->
-                <div id="profile-modal" class="modal">
-                    <div class="modal-content">
-                        <span class="close-modal" onclick="closeProfileModal()">&times;</span>
-                        <h2>Edit Profile</h2>
-                        <input type="text" id="edit-display-name" placeholder="Display Name">
-                        <input type="text" id="edit-bio" placeholder="Bio / Status">
-                        <input type="color" id="edit-color" style="height: 50px; cursor: pointer;">
-                        <button onclick="saveProfile()">Save Changes</button>
-                    </div>
-                    .message-meta {
-                    font-size: 0.7rem;
-                    opacity: 0.7;
-                    margin-bottom: 4px;
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 10px;
-                    }
-
-                    .input-area {
-                    padding: 20px;
-                    background: rgba(0, 0, 0, 0.2);
-                    border-top: 1px solid var(--glass-border);
-                    }
-
-                    .encryption-controls {
-                    display: flex;
-                    gap: 10px;
-                    margin-bottom: 10px;
-                    }
-
-                    .encryption-controls select,
-                    .encryption-controls input {
-                    padding: 8px;
-                    background: rgba(0, 0, 0, 0.3);
-                    border: 1px solid var(--glass-border);
-                    color: white;
-                    border-radius: 4px;
-                    }
-
-                    .msg-input-wrapper {
-                    display: flex;
-                    gap: 10px;
-                    }
-
-                    #msg-input {
-                    flex: 1;
-                    padding: 12px;
-                    border-radius: 25px;
-                    border: 1px solid var(--glass-border);
-                    background: rgba(0, 0, 0, 0.3);
-                    color: white;
-                    }
-
-                    #send-btn {
-                    width: auto;
-                    padding: 0 25px;
-                    margin: 0;
-                    border-radius: 25px;
-                    }
-
-                    /* MODAL */
-                    .modal {
-                    display: none;
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    height: 100%;
-                    background: rgba(0, 0, 0, 0.8);
-                    z-index: 2000;
-                    justify-content: center;
-                    align-items: center;
-                    }
-
-                    .modal-content {
-                    background: #1a1a2e;
-                    padding: 30px;
-                    border-radius: 15px;
-                    width: 400px;
-                    border: 1px solid var(--primary);
-                    }
-
-                    .close-modal {
-                    float: right;
-                    cursor: pointer;
-                    font-size: 1.5rem;
-                    }
-
-                    /* TOAST NOTIFICATION */
-                    .toast {
-                    position: fixed;
-                    bottom: 20px;
-                    right: 20px;
-                    background: rgba(0, 217, 255, 0.9);
-                    color: #000;
-                    padding: 15px 25px;
-                    border-radius: 10px;
-                    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-                    transform: translateY(100px);
-                    opacity: 0;
-                    transition: 0.3s;
-                    z-index: 3000;
-                    font-weight: bold;
-                    }
-
-                    .toast.show {
-                    transform: translateY(0);
-                    opacity: 1;
-                    }
-
-                    /* RED BADGE */
-                    .notification-badge {
-                    width: 10px;
-                    height: 10px;
-                    background: #ff0055;
-                    border-radius: 50%;
-                    box-shadow: 0 0 5px #ff0055;
-                    display: none;
-                    /* Hidden by default */
-                    position: absolute;
-                    right: 15px;
-                    top: 50%;
-                    transform: translateY(-50%);
-                    }
-                    </style>
-                    </head>
-
-                    <body>
-
-                        <!-- AUTH SCREEN -->
-                        <div id="auth-screen">
-                            <div class="auth-card">
-                                <h1>Alpha Chat V5</h1>
-                                <div id="login-form">
-                                    <input type="text" id="login-username" placeholder="Username">
-                                    <input type="password" id="login-password" placeholder="Password">
-                                    <button onclick="login()">LOGIN</button>
-                                    <p class="switch-auth" onclick="showLogin()">Have an account? Login</p>
-                                </div>
-                                <p id="auth-error" style="color: #ff4444; margin-top: 10px; font-size: 0.9rem;"></p>
-                            </div>
-                        </div>
-
-                        <!-- MAIN APP -->
-                        <div id="app-container">
-                            <!-- SIDEBAR -->
-                            <div class="sidebar">
-                                <div class="user-profile-mini" onclick="openProfileModal()">
-                                    <div class="avatar" id="my-avatar">ME</div>
-                                    <div>
-                                        <div id="my-name" style="font-weight:bold;">Username</div>
-                                        <div style="font-size:0.8rem; color:var(--text-dim);">Online</div>
-                                    </div>
-                                </div>
-                                <div style="padding: 10px; border-bottom: 1px solid var(--glass-border);">
-                                    <button onclick="logout()"
-                                        style="margin-top: 0; background: #ff4444; color: white; padding: 8px;">Logout</button>
-                                </div>
-                                <div class="user-list" id="user-list">
-                                    <!-- Users will be populated here -->
-                                </div>
-                            </div>
-
-                            <!-- CHAT AREA -->
-                            <div class="chat-area">
-                                <div class="chat-header">
-                                    <h2 id="chat-title">Global Chat</h2>
-                                    <div style="font-size:0.8rem; color:var(--text-dim);" id="chat-status">Public
-                                        Channel</div>
-                                </div>
-
-                                <div class="messages-container" id="messages">
-                                    <!-- Messages go here -->
-                                </div>
-
-                                <div class="input-area">
-                                    <div class="encryption-controls">
-                                        <select id="cipher-method">
-                                            <option value="none">No Encryption</option>
-                                            <option value="caesar">Caesar Cipher</option>
-                                            <option value="vigenere">Vigenère Cipher</option>
-                                            <option value="substitution">Substitution</option>
-                                            <option value="transposition">Transposition</option>
-                                        </select>
-                                        <input type="text" id="cipher-key"
-                                            placeholder="Secret Key (Required for Encrypted)">
-                                    </div>
-                                    <div class="msg-input-wrapper">
-                                        <input type="text" id="msg-input" placeholder="Type a message..."
-                                            onkeypress="handleEnter(event)">
-                                        <button id="send-btn" onclick="sendMessage()">➤</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- PROFILE MODAL -->
-                        <div id="profile-modal" class="modal">
-                            <div class="modal-content">
-                                <span class="close-modal" onclick="closeProfileModal()">&times;</span>
-                                <h2>Edit Profile</h2>
-                                <input type="text" id="edit-display-name" placeholder="Display Name">
-                                <input type="text" id="edit-bio" placeholder="Bio / Status">
-                                <input type="color" id="edit-color" style="height: 50px; cursor: pointer;">
-                                <button onclick="saveProfile()">Save Changes</button>
-                            </div>
-                        </div>
-
-                        <!-- TOAST -->
-                        <div id="toast" class="toast">New Message!</div>
-
-                        <script>
-                            // --- STATE ---
-                            let ws;
-                            let currentUser = null;
-                            let token = null;
-                            let currentTarget = 'global'; // 'global' or username
-                            let users = {}; // Cache of user profiles
-                            let messages = { 'global': [] }; // { target: [msgs] }
-                            let unreadCounts = {}; // { target: count }
-
-                            // --- CRYPTOGRAPHY FUNCTIONS ---
-                            const caesarCipher = (str, key, mode) => {
-                                const shift = mode === 'encrypt' ? parseInt(key) : -parseInt(key);
-                                return str.replace(/[a-zA-Z]/g, char => {
-                                    const base = char <= 'Z' ? 65 : 97;
-                                    return String.fromCharCode(((char.charCodeAt(0) - base + shift) % 26 + 26) % 26 + base);
-                                });
-                            };
-
-                            const encryptMessage = (msg, method, key) => {
-                                if (method === 'none') return msg;
-                                if (!key) { alert("Encryption key required!"); return null; }
-                                if (method === 'caesar') return caesarCipher(msg, key, 'encrypt');
-                                return msg; // Placeholder
-                            };
-
-                            const decryptMessage = (msg, method, key) => {
-                                if (method === 'none') return msg;
-                                if (!key) return "[LOCKED] Enter key to view";
-                                if (method === 'caesar') return caesarCipher(msg, key, 'decrypt');
-                                return msg;
-                            };
-
-                            // --- WEBSOCKET & AUTH ---
-                            function connect() {
-                                ws = new WebSocket('ws://localhost:8766');
-
-                                ws.onopen = () => {
-                                    console.log("Connected to server");
-                                    // Check for saved session
-                                    const session = localStorage.getItem('chat_session');
-                                    if (session) {
-                                        const { username, token: savedToken } = JSON.parse(session);
-                                        ws.send(JSON.stringify({ type: 'login_token', username: username, token: savedToken }));
-                                    }
-                                };
-
-                                ws.onmessage = (event) => {
-                                    const data = JSON.parse(event.data);
-                                    handleServerMessage(data);
-                                };
-
-                                ws.onclose = () => {
-                                    console.log("Disconnected");
-                                    // Optional: Auto-reconnect logic
-                                };
-                            }
-
-                            function handleServerMessage(data) {
-                                switch (data.type) {
-                                    case 'register_success':
-                                        alert(data.message);
-                                        showLogin();
-                                        break;
-                                    case 'login_success':
-                                        token = data.token;
-                                        currentUser = { username: data.username, ...data.profile };
-
-                                        // Save session
-                                        localStorage.setItem('chat_session', JSON.stringify({ username: data.username, token: token }));
-
-                                        document.getElementById('auth-screen').style.display = 'none';
-                                        document.getElementById('app-container').style.display = 'flex';
-                                        updateMyProfileUI();
-                                        break;
-                                    case 'user_list':
-                                        renderUserList(data.users);
-                                        break;
-                                    case 'message':
-                                        receiveMessage(data);
-                                        break;
-                                    case 'history':
-                                        handleHistory(data);
-                                        break;
-                                    case 'profile_updated':
-                                        // handled optimistically, but could sync here
-                                        break;
-                                    case 'error':
-                                        document.getElementById('auth-error').innerText = data.message;
-                                        break;
-                                }
-                            }
-
-                            function login() {
-                                const u = document.getElementById('login-username').value;
-                                const p = document.getElementById('login-password').value;
-                                ws.send(JSON.stringify({ type: 'login', username: u, password: p }));
-                            }
-
-                            function register() {
-                                const u = document.getElementById('reg-username').value;
-                                const p = document.getElementById('reg-password').value;
-                                ws.send(JSON.stringify({ type: 'register', username: u, password: p }));
-                            }
-
-                            function logout() {
-                                localStorage.removeItem('chat_session');
-                                location.reload();
-                            }
-
-                            // --- UI LOGIC ---
-                            function showRegister() {
-                                document.getElementById('login-form').style.display = 'none';
-                                document.getElementById('register-form').style.display = 'block';
-                                document.getElementById('auth-error').innerText = '';
-                            }
-
-                            function showLogin() {
-                                document.getElementById('register-form').style.display = 'none';
-                                document.getElementById('login-form').style.display = 'block';
-                                document.getElementById('auth-error').innerText = '';
-                            }
-
-                            function updateMyProfileUI() {
-                                document.getElementById('my-name').innerText = currentUser.display_name || currentUser.username;
-                                document.getElementById('my-avatar').innerText = (currentUser.display_name || currentUser.username)[0].toUpperCase();
-                                document.getElementById('my-avatar').style.background = currentUser.color || '#00d9ff';
-                            }
-
-                            function renderUserList(userList) {
-                                const listEl = document.getElementById('user-list');
-                                // Keep Global Chat at top
-                                const globalUnread = unreadCounts['global'] ? 'display:block' : '';
-                                let html = `
-                <div class="user-item ${currentTarget === 'global' ? 'active' : ''}" onclick="selectChat('global')" id="user-item-global">
-                    <div class="avatar" style="background:var(--accent);">🌐</div>
-                    <div>Global Chat</div>
-                    <div class="notification-badge" id="badge-global" style="${globalUnread}"></div>
-                </div>
-            `;
-
-                                userList.forEach(u => {
-                                    if (u.username === currentUser.username) return; // Don't show self
-                                    users[u.username] = u; // Cache
-                                    const unread = unreadCounts[u.username] ? 'display:block' : '';
-                                    html += `
-                    <div class="user-item ${currentTarget === u.username ? 'active' : ''}" onclick="selectChat('${u.username}')" id="user-item-${u.username}">
-                        <div class="avatar" style="background:${u.color};">${u.display_name[0].toUpperCase()}</div>
-                        <div>
-                            <div style="font-weight:bold;">${u.display_name}</div>
-                            <div style="font-size:0.7rem; opacity:0.7;">${u.bio || ''}</div>
-                        </div>
-                        <div class="notification-badge" id="badge-${u.username}" style="${unread}"></div>
-                    </div>
-                `;
-                                });
-                                listEl.innerHTML = html;
-                            }
-
-                            function selectChat(target) {
-                                currentTarget = target;
-
-                                // Clear badge
-                                const badge = document.getElementById(`badge-${target}`);
-                                if (badge) badge.style.display = 'none';
-                                unreadCounts[target] = 0;
-
-                                // Update active state
-                                document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active'));
-                                const activeItem = document.getElementById(`user-item-${target}`);
-                                if (activeItem) activeItem.classList.add('active');
-
-                                // Update Header
-                                if (target === 'global') {
-                                    document.getElementById('chat-title').innerText = "Global Chat";
-                                    document.getElementById('chat-status').innerText = "Public Channel";
-                                } else {
-                                    const u = users[target];
-                                    if (u) {
-                                        document.getElementById('chat-title').innerText = u.display_name;
-                                        document.getElementById('chat-status').innerText = u.bio || "User";
-                                    }
-                                }
-
-                                // Request History from Server
-                                messages[target] = []; // Clear local cache to avoid dupes on re-fetch
-                                renderMessages(); // Clear view
-                                ws.send(JSON.stringify({ type: 'get_history', target: target }));
-                            }
-
-                            function handleHistory(data) {
-                                const target = data.target;
-                                messages[target] = data.messages;
-                                if (currentTarget === target) {
-                                    renderMessages();
-                                }
-                            }
-
-                            function sendMessage() {
-                                const input = document.getElementById('msg-input');
-                                const text = input.value.trim();
-                                if (!text) return;
-
-                                const method = document.getElementById('cipher-method').value;
-                                const key = document.getElementById('cipher-key').value;
-
-                                const encrypted = encryptMessage(text, method, key);
-                                if (encrypted === null) return;
-
-                                const msgPayload = {
-                                    type: 'message',
-                                    target: currentTarget,
-                                    encrypted: encrypted,
-                                    method: method
-                                };
-                                ws.send(JSON.stringify(msgPayload));
-                                input.value = '';
-                            }
-
-                            function receiveMessage(data) {
-                                // Determine chat target
-                                let chatTarget = data.target === 'global' ? 'global' : (data.sender === currentUser.username ? data.target : data.sender);
-
-                                // Decrypt locally
-                                const key = document.getElementById('cipher-key').value;
-                                const decrypted = decryptMessage(data.encrypted, data.method, key);
-
-                                const msgObj = {
-                                    ...data,
-                                    isOwn: data.sender === currentUser.username,
-                                    decrypted: decrypted
-                                };
-
-                                saveMessage(msgObj, chatTarget);
-
-                                // Notification Logic
-                                if (chatTarget !== currentTarget) {
-                                    // Show Badge
-                                    const badge = document.getElementById(`badge-${chatTarget}`);
-                                    if (badge) badge.style.display = 'block';
-                                    unreadCounts[chatTarget] = (unreadCounts[chatTarget] || 0) + 1;
-
-                                    // Show Toast
-                                    const senderName = users[data.sender]?.display_name || data.sender;
-                                    showToast(`New message from ${senderName}`);
-                                }
-                            }
-
-                            function showToast(msg) {
-                                const toast = document.getElementById('toast');
-                                toast.innerText = msg;
-                                toast.classList.add('show');
-                                setTimeout(() => {
-                                    toast.classList.remove('show');
-                                }, 3000);
-                            }
-
-                            function saveMessage(msg, target) {
-                                if (!messages[target]) messages[target] = [];
-                                messages[target].push(msg);
-
-                                if (target === currentTarget) {
-                                    renderMessages();
-                                }
-                            }
-
-                            function renderMessages() {
-                                const container = document.getElementById('messages');
-                                const msgs = messages[currentTarget] || [];
-
-                                container.innerHTML = msgs.map(m => {
-                                    const senderName = m.isOwn ? "You" : (users[m.sender]?.display_name || m.sender);
-                                    const key = document.getElementById('cipher-key').value;
-                                    const text = m.isOwn ? m.decrypted : decryptMessage(m.encrypted, m.method, key);
-
-                                    return `
-                    <div class="message ${m.isOwn ? 'own' : 'other'}">
-                        <div class="message-meta">
-                            <span>${senderName}</span>
-                            <span>${new Date(m.timestamp).toLocaleTimeString()}</span>
-                        </div>
-                        <div>${text}</div>
-                        ${m.method !== 'none' ? `<div style="font-size:0.6rem; opacity:0.5; margin-top:5px;">🔒 ${m.method}</div>` : ''}
-                    </div>
-                `;
-                                }).join('');
-                                container.scrollTop = container.scrollHeight;
-                            }
-
-                            function handleEnter(e) {
-                                if (e.key === 'Enter') sendMessage();
-                            }
-
-                            // --- PROFILE MODAL ---
-                            function openProfileModal() {
-                                document.getElementById('edit-display-name').value = currentUser.display_name;
-                                document.getElementById('edit-bio').value = currentUser.bio;
-                                document.getElementById('edit-color').value = currentUser.color;
-                                document.getElementById('profile-modal').style.display = 'flex';
-                            }
-
-                            function closeProfileModal() {
-                                document.getElementById('profile-modal').style.display = 'none';
-                            }
-
-                            function saveProfile() {
-                                const profile = {
-                                    display_name: document.getElementById('edit-display-name').value,
-                                    bio: document.getElementById('edit-bio').value,
-                                    color: document.getElementById('edit-color').value
-                                };
-
-                                ws.send(JSON.stringify({ type: 'update_profile', profile: profile }));
-
-                                // Optimistic update
-                                currentUser = { ...currentUser, ...profile };
-                                updateMyProfileUI();
-                                closeProfileModal();
-                            }
-
-                            // Start
-                            connect();
-                        </script>
-                    </body>
-
+<main class="page">
+  <header class="hero">
+    <h1>Alpha Chat</h1>
+    <p class="subtitle">TP08 · accounts: the server keeps a salted PBKDF2 hash of your password, never the password</p>
+    <p class="status alert alert-warn" id="status" role="status">Connecting...</p>
+  </header>
+  <noscript><p class="alert alert-error">This page needs JavaScript to work.</p></noscript>
+
+  <!-- 1. logged out: log in or create an account -->
+  <section class="card" id="auth" aria-labelledby="auth-title">
+    <h2 id="auth-title">Log in or create an account</h2>
+    <fieldset class="segmented" aria-label="What do you want to do?">
+      <input type="radio" name="mode" id="mode-login" value="login" checked><label for="mode-login">Log in</label>
+      <input type="radio" name="mode" id="mode-register" value="register"><label for="mode-register">Create an account</label>
+    </fieldset>
+    <form id="auth-form" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" type="text" maxlength="40" spellcheck="false" autocapitalize="off" autocomplete="username" aria-describedby="username-hint">
+        <p class="hint" id="username-hint">3 to 20 letters, digits, _ - . (no spaces).</p>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" maxlength="256" autocomplete="current-password" aria-describedby="password-hint">
+        <p class="hint" id="password-hint">At least 8 characters. A long sentence is a better password than "P@ss1".</p>
+      </div>
+      <div class="field" id="again-field" hidden>
+        <label for="again">Password again</label>
+        <input id="again" type="password" maxlength="256" autocomplete="new-password">
+      </div>
+      <label class="check"><input type="checkbox" id="show"> Show the password</label>
+      <div id="auth-notes" aria-live="polite"></div>
+      <button type="submit" class="btn btn-primary" id="auth-button">Log in</button>
+    </form>
+    <p class="hint">The password travels to the server over this connection (<code>ws://</code> is not encrypted: on a real
+      network it must be <code>wss://</code>). The server checks it, then forgets it: users.json only holds a salt and a hash.</p>
+  </section>
+
+  <!-- 2. logged in: the chat -->
+  <div class="layout" id="app" hidden>
+    <div class="side">
+      <section class="card" aria-labelledby="me-title">
+        <h2 id="me-title">You</h2>
+        <div class="me">
+          <div class="avatar" id="my-avatar" aria-hidden="true"></div>
+          <div><div class="who-name" id="my-name"></div><div class="handle" id="my-handle"></div><div class="bio" id="my-bio"></div></div>
+        </div>
+        <div class="buttons">
+          <button type="button" class="btn" id="edit" aria-expanded="false" aria-controls="profile-form">Edit profile</button>
+          <button type="button" class="btn" id="logout">Log out</button>
+        </div>
+        <form id="profile-form" hidden>
+          <div class="field">
+            <label for="display-name">Display name</label>
+            <input id="display-name" type="text" maxlength="30" aria-describedby="display-hint">
+            <p class="hint" id="display-hint">Anyone can pick any display name: that is why your @username is always shown next to it.</p>
+          </div>
+          <div class="field">
+            <label for="bio">Bio</label>
+            <input id="bio" type="text" maxlength="80">
+          </div>
+          <div class="field">
+            <label for="color">Colour</label>
+            <input id="color" type="color" value="#22d3ee">
+          </div>
+          <div id="profile-notes" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary">Save the profile</button>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="people-title">
+        <h2 id="people-title">Conversations</h2>
+        <ul class="people" id="people"></ul>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="chat-title">
+      <h2 id="chat-title">Everyone</h2>
+      <p class="hint" id="chat-hint"></p>
+      <label class="check"><input type="checkbox" id="detailed"> Show what the server relays and stores (the ciphertext)</label>
+      <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Messages"></div>
+      <details class="keys" open>
+        <summary>Secret keys (agreed with the others in advance; they never go to the server)</summary>
+        <div class="row">
+          <div class="field">
+            <label for="caesar-key">Caesar key (shift)</label>
+            <input id="caesar-key" type="text" value="3" spellcheck="false" autocomplete="off" aria-describedby="caesar-notes">
+            <div id="caesar-notes" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="vigenere-key">Vigenère keyword</label>
+            <input id="vigenere-key" type="text" value="CLE" spellcheck="false" autocomplete="off" aria-describedby="vigenere-notes">
+            <div id="vigenere-notes" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="substitution-key">Substitution alphabet</label>
+            <input id="substitution-key" type="text" value="PHQGIUMEAYLNOFDXJKRCVSTZWB" spellcheck="false" autocomplete="off" aria-describedby="substitution-notes">
+            <div id="substitution-notes" aria-live="polite"></div>
+          </div>
+          <div class="field">
+            <label for="transposition-key">Transposition keyword</label>
+            <input id="transposition-key" type="text" value="ZEBRAS" spellcheck="false" autocomplete="off" aria-describedby="transposition-notes">
+            <div id="transposition-notes" aria-live="polite"></div>
+          </div>
+        </div>
+      </details>
+      <form id="send-form">
+        <div class="field">
+          <div class="label" id="cipher-label">Send with</div>
+          <fieldset class="segmented" aria-labelledby="cipher-label">
+            <input type="radio" name="cipher" id="cipher-caesar" value="caesar" checked><label for="cipher-caesar">Caesar</label>
+            <input type="radio" name="cipher" id="cipher-vigenere" value="vigenere"><label for="cipher-vigenere">Vigenère</label>
+            <input type="radio" name="cipher" id="cipher-substitution" value="substitution"><label for="cipher-substitution">Substitution</label>
+            <input type="radio" name="cipher" id="cipher-transposition" value="transposition"><label for="cipher-transposition">Transposition</label>
+          </fieldset>
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" dir="auto" rows="2" spellcheck="false" autocomplete="off"
+                    placeholder="Type your message..." aria-describedby="send-hint preview"></textarea>
+          <p class="hint" id="send-hint">Enter sends · Shift+Enter adds a new line.</p>
+          <div id="message-notes" aria-live="polite"></div>
+          <p class="preview" id="preview"></p>
+        </div>
+        <button type="submit" class="btn btn-primary" id="send">Encrypt and send</button>
+      </form>
+    </section>
+  </div>
+
+  <p class="toast alert alert-ok" id="toast" role="status" hidden></p>
+  <p class="footer">Open this page in two tabs, create two accounts and talk. Each tab keeps its own login, even after a refresh.</p>
+</main>
+
+<!-- The ciphers (caesar.js, vigenere.js, substitution.js, transposition.js, glued by suite.js) and relay.js
+     (frames, account rules, connection to server_v5.py) are tested with Node; this page only draws the interface. -->
+<script src="caesar.js"></script>
+<script src="vigenere.js"></script>
+<script src="substitution.js"></script>
+<script src="transposition.js"></script>
+<script src="suite.js"></script>
+<script src="relay.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const CIPHERS = ['caesar', 'vigenere', 'substitution', 'transposition'];
+  const NAMES = { caesar: 'Caesar', vigenere: 'Vigenère', substitution: 'Substitution', transposition: 'Transposition' };
+  // sessionStorage: one per tab, kept when the tab is refreshed, forgotten when it is closed. The original used
+  // localStorage, which ALL tabs share: logging in as Bob in a second tab turned the first tab into Bob too.
+  const TOKEN = 'tp08-session-token';
+
+  let state = 'connecting';
+  let me = null;                  // { username, profile } once logged in
+  let people = [];                // who is logged in: [{ username, display_name, bio, color }]
+  let conversation = 'global';    // 'global' or the username of the other person
+  const conversations = new Map(); // conversation -> messages from the server (ciphertext)
+  const unread = new Map();        // conversation -> number of messages not seen yet
+  let current = { output: '' };
+  let toastTimer = null;
+
+  // textContent everywhere: names, bios and messages are shown as text, never parsed as HTML (no XSS).
+  function el(tag, className, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function showNotes(container, notes) {
+    container.replaceChildren(...notes.map(([level, text]) => el('p', 'alert alert-' + level, text)));
+  }
+  function profileOf(username) {
+    if (me && username === me.username) return me.profile;
+    return people.find((p) => p.username === username) || { display_name: username, bio: '', color: '#6f86bd' };
+  }
+  function avatar(profile, className) {
+    const a = el('div', className || 'avatar', (profile.display_name.trim()[0] || '?').toUpperCase());
+    a.style.background = profile.color; // a checked "#rrggbb" (server_v5.check_profile): no CSS injection
+    a.setAttribute('aria-hidden', 'true');
+    return a;
+  }
+  function toast(text) {
+    $('toast').textContent = text;
+    $('toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3000);
+  }
+
+  // ---------- logged out ----------
+  function mode() { return document.querySelector('input[name="mode"]:checked').value; }
+  function renderAuthMode() {
+    const register = mode() === 'register';
+    $('again-field').hidden = !register;
+    $('password').autocomplete = register ? 'new-password' : 'current-password';
+    $('auth-button').textContent = register ? 'Create the account' : 'Log in';
+    showNotes($('auth-notes'), []);
+  }
+
+  function showApp(loggedIn) {
+    $('auth').hidden = loggedIn;
+    $('app').hidden = !loggedIn;
+  }
+
+  // ---------- logged in ----------
+  function renderMe() {
+    $('my-avatar').replaceWith(Object.assign(avatar(me.profile), { id: 'my-avatar' }));
+    $('my-name').textContent = me.profile.display_name;
+    $('my-handle').textContent = '@' + me.username;
+    $('my-bio').textContent = me.profile.bio;
+  }
+
+  function renderPeople() {
+    // Everyone + the people logged in + anybody we are talking to or who wrote to us (even if gone since).
+    const names = new Set(people.map((p) => p.username));
+    for (const [name, n] of unread) if (n && name !== 'global') names.add(name);
+    if (conversation !== 'global') names.add(conversation);
+    names.delete(me.username);
+    const items = ['global', ...[...names].sort((a, b) => a.localeCompare(b))].map((name) => {
+      const b = el('button');
+      b.type = 'button';
+      b.setAttribute('aria-current', String(name === conversation));
+      const grow = el('div', 'grow');
+      if (name === 'global') {
+        b.append(avatar({ display_name: '#', color: '#c4b5fd' }));
+        grow.append(el('div', 'who-name', 'Everyone'), el('div', 'bio', 'every logged-in user'));
+      } else {
+        const p = profileOf(name);
+        const online = people.some((x) => x.username === name);
+        b.append(avatar(p));
+        grow.append(el('div', 'who-name', p.display_name), el('div', 'handle', '@' + name + (online ? '' : ' · offline')));
+        if (p.bio) grow.append(el('div', 'bio', p.bio));
+      }
+      b.append(grow);
+      if (unread.get(name)) {
+        const badge = el('span', 'badge', String(unread.get(name)));
+        badge.setAttribute('aria-label', unread.get(name) + ' unread');
+        b.append(badge);
+      }
+      b.addEventListener('click', () => openConversation(name));
+      const li = el('li');
+      li.append(b);
+      return li;
+    });
+    $('people').replaceChildren(...items);
+  }
+
+  function openConversation(name) {
+    conversation = name;
+    unread.delete(name);
+    if (name === 'global') {
+      $('chat-title').textContent = 'Everyone';
+      $('chat-hint').textContent = 'Every logged-in user receives these messages. The server stores them encrypted in chats.json.';
+    } else {
+      $('chat-title').textContent = 'Private: ' + profileOf(name).display_name + ' (@' + name + ')';
+      $('chat-hint').textContent = 'Only you and @' + name + ' receive these messages. The server stores them encrypted in chats.json.';
+    }
+    link.send(Relay.historyFrame(name)); // the server sends back the stored messages of this conversation
+    renderPeople();
+    renderChat();
+    renderComposer();
+  }
+
+  function cipherName() { return document.querySelector('input[name="cipher"]:checked').value; }
+  function key(cipher) { return $(cipher + '-key').value; }
+
+  function renderKeys() {
+    for (const cipher of CIPHERS) {
+      const r = Suite.run(cipher, '', key(cipher), false);
+      if (r.keyError) $(cipher + '-key').setAttribute('aria-invalid', 'true');
+      else $(cipher + '-key').removeAttribute('aria-invalid');
+      showNotes($(cipher + '-notes'), r.keyError ? [['error', r.keyError]] : []);
+    }
+  }
+
+  function renderComposer() {
+    const cipher = cipherName();
+    const text = $('message').value;
+    const tooLong = Relay.sizeError(text);
+    current = Suite.run(cipher, tooLong ? '' : text, key(cipher), false);
+    const sizeErr = tooLong || Relay.sizeError(current.output);
+    if (sizeErr) current.output = '';
+    let notes = current.textNotes;
+    if (current.keyError) notes = [['error', NAMES[cipher] + ' key: ' + current.keyError]];
+    if (sizeErr) notes = [['error', sizeErr]];
+    showNotes($('message-notes'), notes);
+    $('preview').textContent = current.output
+      ? 'The server will receive: ' + Relay.messageFrame(conversation, cipher, current.output) : '';
+    const ready = state === 'open' && me;
+    $('send').disabled = !ready || !current.output || !text.trim();
+    $('send').textContent = ready ? 'Encrypt and send' : 'Not connected';
+  }
+
+  function bubble(m) {
+    const own = m.sender === me.username;
+    const b = el('div', 'bubble' + (own ? ' own' : ''));
+    const meta = el('div', 'meta');
+    // The display name can be anything (Bob may call himself "Alice"): the @username, checked by the
+    // server at login, tells who really wrote.
+    meta.append(el('span', 'who', own ? 'You' : profileOf(m.sender).display_name),
+      (own ? '' : ' @' + m.sender) + ' · ' + new Date(m.time).toLocaleString() + ' · ' + NAMES[m.cipher]);
+    b.append(meta);
+    // Decrypted with OUR key for that cipher: a wrong key gives gibberish, exactly like for anyone else.
+    const r = Suite.run(m.cipher, m.ciphertext, key(m.cipher), true);
+    b.append(r.keyError ? el('div', 'text nokey', '(enter a valid ' + NAMES[m.cipher] + ' key above)')
+                        : el('div', 'text plain', r.output));
+    if ($('detailed').checked) b.append(el('div', 'text cipher', 'stored: ' + m.ciphertext));
+    return b;
+  }
+
+  function renderChat() {
+    if (!me) return;
+    const chat = $('chat');
+    const messages = conversations.get(conversation) || [];
+    const atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+    chat.replaceChildren(...messages.map(bubble));
+    if (!messages.length) chat.append(el('p', 'sys', 'No messages yet.'));
+    if (atBottom) chat.scrollTop = chat.scrollHeight;
+  }
+
+  function renderStatus(info) {
+    const s = $('status');
+    s.className = 'status alert ' + (state === 'open' ? 'alert-ok' : state === 'connecting' ? 'alert-warn' : 'alert-error');
+    s.textContent = Relay.statusText(state, info, me && me.username);
+    $('auth-button').disabled = state !== 'open';
+  }
+
+  function loggedOut(level, text) {
+    sessionStorage.removeItem(TOKEN);
+    me = null;
+    people = [];
+    conversations.clear();
+    unread.clear();
+    conversation = 'global';
+    $('password').value = '';
+    $('again').value = '';
+    showApp(false);
+    renderStatus();
+    showNotes($('auth-notes'), text ? [[level, text]] : []);
+  }
+
+  // ---------- frames from the server ----------
+  function onFrame(frame) {
+    if (frame.type === 'registered') {
+      document.getElementById('mode-login').checked = true;
+      renderAuthMode();
+      $('username').value = frame.username;
+      $('password').value = '';
+      $('again').value = '';
+      showNotes($('auth-notes'), [['ok', 'Account "' + frame.username + '" created: you can log in now.']]);
+      $('password').focus();
+    } else if (frame.type === 'welcome') {
+      sessionStorage.setItem(TOKEN, frame.token); // for a refresh or a reconnection: no need to type the password again
+      me = { username: frame.username, profile: frame.profile };
+      $('password').value = '';
+      $('again').value = '';
+      showApp(true);
+      renderMe();
+      renderStatus();
+      openConversation(conversation);
+    } else if (frame.type === 'users') {
+      people = frame.users;
+      if (me) { renderPeople(); renderChat(); }
+    } else if (frame.type === 'message') {
+      if (!me) return;
+      const where = frame.target === 'global' ? 'global' : (frame.sender === me.username ? frame.target : frame.sender);
+      if (!conversations.has(where)) conversations.set(where, []);
+      conversations.get(where).push(frame);
+      if (where === conversation) {
+        renderChat();
+      } else {
+        unread.set(where, (unread.get(where) || 0) + 1);
+        toast('New message from ' + profileOf(frame.sender).display_name + ' (@' + frame.sender + ')' +
+              (where === 'global' ? ' to everyone' : ''));
+        renderPeople();
+      }
+    } else if (frame.type === 'history') {
+      conversations.set(frame.target, frame.messages);
+      if (frame.target === conversation) renderChat();
+    } else if (frame.type === 'profile') {
+      me.profile = frame.profile;
+      renderMe();
+      $('profile-form').hidden = true;
+      $('edit').setAttribute('aria-expanded', 'false');
+      renderChat();
+    } else if (frame.type === 'logged_out') {
+      loggedOut('ok', 'You are logged out. The session token is no longer valid, even if someone copied it.');
+    } else if (frame.type === 'error') {
+      if (frame.about === 'login' || frame.about === 'register') showNotes($('auth-notes'), [['error', frame.message]]);
+      else if (frame.about === 'resume') loggedOut('warn', frame.message);
+      else if (frame.about === 'profile') showNotes($('profile-notes'), [['error', frame.message]]);
+      else showNotes($('message-notes'), [['error', 'Refused by the server: ' + frame.message]]);
+    }
+  }
+
+  const link = Relay.connect({
+    onStatus(newState, info) {
+      state = newState;
+      if (state === 'open') {
+        const token = sessionStorage.getItem(TOKEN);
+        if (token) link.send(Relay.resumeFrame(token)); // refresh / reconnection: log in again with the token
+        else showApp(false);
+      }
+      if (state === 'closed') people = [];
+      renderStatus(info);
+      if (me) renderPeople();
+      renderComposer();
+    },
+    onFrame: onFrame,
+  });
+
+  // ---------- user actions ----------
+  $('auth-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const username = $('username').value;
+    const password = $('password').value;
+    if (mode() === 'register') {
+      const problem = Relay.checkUsername(username) || Relay.checkPassword(password, $('again').value);
+      if (problem) { showNotes($('auth-notes'), [['error', problem]]); return; }
+      link.send(Relay.registerFrame(username.trim(), password));
+    } else {
+      if (!username.trim() || !password) { showNotes($('auth-notes'), [['error', 'Type your username and your password.']]); return; }
+      link.send(Relay.loginFrame(username, password));
+    }
+    showNotes($('auth-notes'), [['info', mode() === 'register' ? 'Creating the account...' : 'Checking...']]);
+  });
+  for (const radio of document.querySelectorAll('input[name="mode"]')) radio.addEventListener('change', renderAuthMode);
+  $('show').addEventListener('change', () => {
+    for (const id of ['password', 'again']) $(id).type = $('show').checked ? 'text' : 'password';
+  });
+
+  $('logout').addEventListener('click', () => {
+    if (!link.send(Relay.logoutFrame())) loggedOut('warn', 'Logged out in this tab (the server could not be told).');
+  });
+  $('edit').addEventListener('click', () => {
+    const open = $('profile-form').hidden;
+    $('profile-form').hidden = !open;
+    $('edit').setAttribute('aria-expanded', String(open));
+    if (open) {
+      $('display-name').value = me.profile.display_name;
+      $('bio').value = me.profile.bio;
+      $('color').value = me.profile.color;
+      showNotes($('profile-notes'), []);
+      $('display-name').focus();
+    }
+  });
+  $('profile-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!$('display-name').value.trim()) { showNotes($('profile-notes'), [['error', 'Please choose a display name.']]); return; }
+    link.send(Relay.profileFrame($('display-name').value, $('bio').value, $('color').value));
+  });
+
+  $('send-form').addEventListener('submit', (e) => {
+    e.preventDefault(); // the form is only there so that Enter and the button both send
+    renderComposer();
+    if ($('send').disabled) return;
+    // Nothing is shown yet: the message appears when the server sends it back (= it really got it).
+    if (link.send(Relay.messageFrame(conversation, cipherName(), current.output))) {
+      $('message').value = '';
+      renderComposer();
+    }
+  });
+  $('message').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('send-form').requestSubmit(); }
+  });
+  $('message').addEventListener('input', renderComposer);
+  for (const cipher of CIPHERS) {
+    $(cipher + '-key').addEventListener('input', () => { renderKeys(); renderComposer(); renderChat(); });
+  }
+  for (const radio of document.querySelectorAll('input[name="cipher"]')) radio.addEventListener('change', renderComposer);
+  $('detailed').addEventListener('change', renderChat);
+
+  renderAuthMode();
+  renderKeys();
+  renderComposer();
+})();
+</script>
+</body>
 </html>
