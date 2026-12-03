@@ -1,656 +1,297 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ultimate Encrypted Messenger</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
-            color: #fff;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .app-container {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            max-width: 1200px;
-            margin: 0 auto;
-            background: rgba(26, 31, 58, 0.95);
-            box-shadow: 0 0 50px rgba(0, 217, 255, 0.3);
-        }
-
-        /* Header */
-        .header {
-            background: linear-gradient(90deg, #00d9ff 0%, #b829ff 100%);
-            padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-        }
-
-        .header h1 {
-            font-size: 24px;
-            color: #000;
-            font-weight: bold;
-        }
-
-        .connection-badge {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 13px;
-        }
-
-        .status-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            animation: pulse 2s infinite;
-        }
-
-        .status-dot.connected {
-            background: #39ff14;
-        }
-
-        .status-dot.disconnected {
-            background: #ff6b6b;
-            animation: none;
-        }
-
-        @keyframes pulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-        }
-
-        /* Chat Area */
-        .chat-area {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            background: rgba(10, 14, 39, 0.5);
-        }
-
-        .chat-area::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .chat-area::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.2);
-        }
-
-        .chat-area::-webkit-scrollbar-thumb {
-            background: #00d9ff;
-            border-radius: 4px;
-        }
-
-        /* Messages */
-        .message-wrapper {
-            display: flex;
-            margin-bottom: 15px;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .message-wrapper.own {
-            justify-content: flex-end;
-        }
-
-        .message-wrapper.other {
-            justify-content: flex-start;
-        }
-
-        .message {
-            max-width: 60%;
-            padding: 12px 16px;
-            border-radius: 12px;
-            position: relative;
-        }
-
-        .message.own {
-            background: linear-gradient(135deg, #00d9ff 0%, #0099cc 100%);
-            color: #000;
-        }
-
-        .message.other {
-            background: rgba(184, 41, 255, 0.3);
-            border: 1px solid #b829ff;
-            color: #fff;
-        }
-
-        .message-sender {
-            font-size: 11px;
-            font-weight: bold;
-            margin-bottom: 4px;
-            opacity: 0.8;
-        }
-
-        .message-text {
-            font-size: 14px;
-            line-height: 1.4;
-            word-wrap: break-word;
-        }
-
-        .message-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 6px;
-            font-size: 10px;
-            opacity: 0.7;
-        }
-
-        .cipher-badge {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 2px 8px;
-            border-radius: 8px;
-            font-size: 9px;
-            text-transform: uppercase;
-        }
-
-        .system-message {
-            text-align: center;
-            color: #a0aec0;
-            font-size: 12px;
-            padding: 8px;
-            margin: 10px 0;
-            font-style: italic;
-        }
-
-        /* Input Area */
-        .input-area {
-            background: rgba(26, 31, 58, 0.95);
-            padding: 15px 20px;
-            border-top: 1px solid rgba(0, 217, 255, 0.3);
-        }
-
-        .cipher-selector {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-
-        .cipher-selector select,
-        .cipher-selector input {
-            padding: 8px 12px;
-            background: rgba(10, 14, 39, 0.8);
-            border: 1px solid #39ff14;
-            border-radius: 6px;
-            color: #fff;
-            font-size: 13px;
-        }
-
-        .cipher-selector select {
-            flex: 1;
-        }
-
-        .cipher-selector input {
-            flex: 2;
-        }
-
-        .message-input-wrapper {
-            display: flex;
-            gap: 10px;
-        }
-
-        .message-input {
-            flex: 1;
-            padding: 12px 15px;
-            background: rgba(10, 14, 39, 0.8);
-            border: 2px solid #00d9ff;
-            border-radius: 25px;
-            color: #fff;
-            font-size: 14px;
-            resize: none;
-            min-height: 45px;
-            max-height: 120px;
-        }
-
-        .message-input:focus {
-            outline: none;
-            border-color: #39ff14;
-            box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
-        }
-
-        .send-button {
-            padding: 12px 30px;
-            background: linear-gradient(135deg, #39ff14 0%, #2dd10f 100%);
-            color: #000;
-            border: none;
-            border-radius: 25px;
-            font-weight: bold;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-            text-transform: uppercase;
-        }
-
-        .send-button:hover:not(:disabled) {
-            transform: scale(1.05);
-            box-shadow: 0 0 25px rgba(57, 255, 20, 0.6);
-        }
-
-        .send-button:disabled {
-            background: #4a5568;
-            cursor: not-allowed;
-            opacity: 0.5;
-        }
-
-        /* Toggle Views */
-        .view-toggle {
-            display: flex;
-            gap: 5px;
-            margin-bottom: 10px;
-        }
-
-        .toggle-btn {
-            flex: 1;
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid #00d9ff;
-            border-radius: 6px;
-            color: #00d9ff;
-            font-size: 11px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .toggle-btn.active {
-            background: #00d9ff;
-            color: #000;
-            font-weight: bold;
-        }
-
-        .message-detail {
-            font-size: 11px;
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            opacity: 0.8;
-        }
-
-        .typing-indicator {
-            color: #39ff14;
-            font-size: 12px;
-            font-style: italic;
-            padding: 5px 20px;
-            animation: fadeIn 0.3s;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group chat - Messenger v4 - TP07</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .status { display: inline-block; margin: 0.5rem 0 0; }
+    .alert { overflow-wrap: anywhere; }
+    .row { align-items: flex-start; }
+    .segmented { flex-wrap: wrap; } /* four choices: two rows on a phone */
+    .inline-form { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .inline-form input { flex: 1 1 12rem; min-width: 0; }
+    .users { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; overflow-wrap: anywhere; }
+    .chat { max-height: 60vh; overflow-y: auto; padding: 0.25rem; margin: 0 0 0.5rem;
+            border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+    .bubble { max-width: 85%; margin: 0.5rem; padding: 0.55rem 0.8rem; border-radius: 10px;
+              background: var(--surface-2); overflow-wrap: anywhere; }
+    .bubble.own { margin-left: auto; background: #12324a; }
+    .meta { color: var(--muted); font-size: 0.8rem; }
+    .who { color: var(--cyan); font-weight: 600; }
+    .text { white-space: pre-wrap; font-family: var(--mono); }
+    .text.plain { color: var(--green); }
+    .text.cipher { color: var(--purple); font-size: 0.9rem; }
+    .text.nokey { color: var(--warn); }
+    .sys { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 0.4rem 0; overflow-wrap: anywhere; }
+    .typing { min-height: 1.3rem; color: var(--muted); font-size: 0.85rem; font-style: italic; margin: 0 0 0.5rem; }
+    .preview { font-family: var(--mono); font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; margin: 0.35rem 0 0; }
+    .check { display: flex; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; color: var(--muted); }
+  </style>
 </head>
-
 <body>
-    <div class="app-container">
-        <!-- Header -->
-        <div class="header">
-            <h1>🔐 Ultimate Encrypted Messenger</h1>
-            <div class="connection-badge">
-                <div class="status-dot disconnected" id="statusDot"></div>
-                <span id="statusText">Connecting...</span>
-            </div>
-        </div>
+<main class="page">
+  <header class="hero">
+    <h1>Group chat</h1>
+    <p class="subtitle">TP07 · everyone in the room receives the ciphertext, and so does any spy</p>
+    <p class="status alert alert-warn" id="status" role="status">Connecting...</p>
+  </header>
+  <noscript><p class="alert alert-error">This page needs JavaScript to work.</p></noscript>
 
-        <!-- Chat Area -->
-        <div class="chat-area" id="chatArea">
-            <div class="system-message">Welcome to Ultimate Encrypted Messenger</div>
-        </div>
+  <section class="card" aria-labelledby="you-title">
+    <h2 id="you-title">1. You</h2>
+    <form class="field" id="name-form">
+      <label for="name">Your name in the chat</label>
+      <div class="inline-form">
+        <input id="name" type="text" maxlength="20" spellcheck="false" autocomplete="off" aria-describedby="name-notes name-hint">
+        <button type="submit" class="btn" id="name-button">Use this name</button>
+      </div>
+      <div id="name-notes" aria-live="polite"></div>
+      <p class="hint" id="name-hint">Anyone can take a name that is free: there are no passwords before TP08.</p>
+    </form>
+    <p class="users" id="users" aria-live="polite"></p>
+  </section>
 
-        <!-- Input Area -->
-        <div class="input-area">
-            <!-- View Toggle -->
-            <div class="view-toggle">
-                <button class="toggle-btn active" onclick="setView('simple')">💬 Simple View</button>
-                <button class="toggle-btn" onclick="setView('detailed')">🔍 Detailed View</button>
-            </div>
-
-            <!-- Cipher Config -->
-            <div class="cipher-selector">
-                <select id="cipherMethod">
-                    <option value="caesar">Caesar</option>
-                    <option value="vigenere">Vigenère</option>
-                    <option value="substitution">Substitution</option>
-                    <option value="transposition">Transposition</option>
-                </select>
-                <input type="text" id="encryptionKey" value="3" placeholder="Encryption key">
-            </div>
-
-            <!-- Message Input -->
-            <div class="message-input-wrapper">
-                <textarea class="message-input" id="messageInput" placeholder="Type your message..."
-                    rows="1"></textarea>
-                <button class="send-button" id="sendButton" onclick="sendMessage()" disabled>
-                    SEND
-                </button>
-            </div>
-
-            <div class="typing-indicator" id="typingIndicator" style="display:none;"></div>
-        </div>
+  <section class="card" aria-labelledby="key-title">
+    <h2 id="key-title">2. Secret keys (agreed with the others in advance)</h2>
+    <div class="row">
+      <div class="field">
+        <label for="caesar-key">Caesar key (shift)</label>
+        <input id="caesar-key" type="text" value="3" spellcheck="false" autocomplete="off" aria-describedby="caesar-notes">
+        <div id="caesar-notes" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="vigenere-key">Vigenère keyword</label>
+        <input id="vigenere-key" type="text" value="CLE" spellcheck="false" autocomplete="off" aria-describedby="vigenere-notes">
+        <div id="vigenere-notes" aria-live="polite"></div>
+      </div>
     </div>
+    <div class="row">
+      <div class="field">
+        <label for="substitution-key">Substitution alphabet</label>
+        <input id="substitution-key" type="text" value="PHQGIUMEAYLNOFDXJKRCVSTZWB" spellcheck="false" autocomplete="off" aria-describedby="substitution-notes">
+        <div id="substitution-notes" aria-live="polite"></div>
+      </div>
+      <div class="field">
+        <label for="transposition-key">Transposition keyword</label>
+        <input id="transposition-key" type="text" value="ZEBRAS" spellcheck="false" autocomplete="off" aria-describedby="transposition-notes">
+        <div id="transposition-notes" aria-live="polite"></div>
+      </div>
+    </div>
+    <p class="hint">Messages of the others are decrypted with these keys. The keys never travel through the server.</p>
+  </section>
 
-    <script>
-        let ws = null;
-        let isConnected = false;
-        let myClientId = null;
-        let currentView = 'simple';
-        let typingTimeout = null;
+  <section class="card" aria-labelledby="chat-title">
+    <h2 id="chat-title">3. Chat</h2>
+    <label class="check"><input type="checkbox" id="detailed"> Show what the server relays (the ciphertext)</label>
+    <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Messages"></div>
+    <p class="typing" id="typing" aria-live="polite"></p>
+    <form id="send-form">
+      <div class="field">
+        <div class="label" id="cipher-label">Send with</div>
+        <fieldset class="segmented" aria-labelledby="cipher-label">
+          <input type="radio" name="cipher" id="cipher-caesar" value="caesar" checked><label for="cipher-caesar">Caesar</label>
+          <input type="radio" name="cipher" id="cipher-vigenere" value="vigenere"><label for="cipher-vigenere">Vigenère</label>
+          <input type="radio" name="cipher" id="cipher-substitution" value="substitution"><label for="cipher-substitution">Substitution</label>
+          <input type="radio" name="cipher" id="cipher-transposition" value="transposition"><label for="cipher-transposition">Transposition</label>
+        </fieldset>
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" dir="auto" rows="2" spellcheck="false" autocomplete="off"
+                  placeholder="Type your message..." aria-describedby="send-hint preview"></textarea>
+        <p class="hint" id="send-hint">Enter sends · Shift+Enter adds a new line.</p>
+        <div id="message-notes" aria-live="polite"></div>
+        <p class="preview" id="preview"></p>
+      </div>
+      <button type="submit" class="btn btn-primary" id="send">Encrypt and send</button>
+    </form>
+  </section>
 
-        // Connect WebSocket
-        function connectWebSocket() {
-            ws = new WebSocket('ws://localhost:8764');
+  <p class="footer">Open this page in two tabs (two people) and open <a href="hacker_bot.html" target="_blank">hacker_bot.html</a>
+    to see what a spy connected to the same server gets.</p>
+</main>
 
-            ws.onopen = function () {
-                isConnected = true;
-                document.getElementById('statusDot').className = 'status-dot connected';
-                document.getElementById('statusText').textContent = 'Connected';
-                document.getElementById('sendButton').disabled = false;
-            };
+<!-- The ciphers (caesar.js, vigenere.js, substitution.js, transposition.js, glued by suite.js) and relay.js
+     (frames and connection to ultimate_server.py) are tested with Node; this page only draws the interface. -->
+<script src="caesar.js"></script>
+<script src="vigenere.js"></script>
+<script src="substitution.js"></script>
+<script src="transposition.js"></script>
+<script src="suite.js"></script>
+<script src="relay.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const CIPHERS = ['caesar', 'vigenere', 'substitution', 'transposition'];
+  const NAMES = { caesar: 'Caesar', vigenere: 'Vigenère', substitution: 'Substitution', transposition: 'Transposition' };
+  const items = [];        // the chat, oldest first: { system: text } or { frame: message from the server }
+  let myName = '';         // the name the server knows us by (User3 until we choose one)
+  let wantedName = '';     // the name we asked for: asked again after a reconnection
+  let users = [];
+  let state = 'connecting';
+  let lastTyping = 0;
+  const typingNow = new Map(); // sender -> timer that hides "is typing"
+  let current = { output: '' };
 
-            ws.onmessage = function (event) {
-                const data = JSON.parse(event.data);
+  // textContent everywhere: names and messages are shown as text, never parsed as HTML (no XSS).
+  function el(tag, className, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
 
-                if (data.type === 'connection') {
-                    myClientId = data.client_id;
-                    document.getElementById('statusText').textContent = data.client_id;
-                } else if (data.type === 'encrypted_message') {
-                    displayMessage(data);
-                } else if (data.type === 'system_message') {
-                    displaySystemMessage(data.message);
-                } else if (data.type === 'typing') {
-                    showTypingIndicator(data.sender);
-                }
-            };
+  function showNotes(container, notes) {
+    container.replaceChildren(...notes.map(([level, text]) => el('p', 'alert alert-' + level, text)));
+  }
 
-            ws.onclose = function () {
-                isConnected = false;
-                document.getElementById('statusDot').className = 'status-dot disconnected';
-                document.getElementById('statusText').textContent = 'Disconnected';
-                document.getElementById('sendButton').disabled = true;
-                setTimeout(connectWebSocket, 3000);
-            };
-        }
+  function cipherName() { return document.querySelector('input[name="cipher"]:checked').value; }
+  function key(cipher) { return $(cipher + '-key').value; }
 
-        // Set view mode
-        function setView(mode) {
-            currentView = mode;
-            document.querySelectorAll('.toggle-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-        }
+  // ---- keys and the message being typed ----
+  function renderKeys() {
+    for (const cipher of CIPHERS) {
+      const r = Suite.run(cipher, '', key(cipher), false);
+      if (r.keyError) $(cipher + '-key').setAttribute('aria-invalid', 'true');
+      else $(cipher + '-key').removeAttribute('aria-invalid');
+      showNotes($(cipher + '-notes'), r.keyError ? [['error', r.keyError]] : []);
+    }
+  }
 
-        // Cipher functions
-        function caesarCipher(text, shift, mode = 'encrypt') {
-            let result = '';
-            shift = parseInt(shift) * (mode === 'decrypt' ? -1 : 1);
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const code = char.charCodeAt(0);
-                    const isUpper = char === char.toUpperCase();
-                    const base = isUpper ? 65 : 97;
-                    const shifted = ((code - base + shift) % 26 + 26) % 26 + base;
-                    result += String.fromCharCode(shifted);
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+  function renderComposer() {
+    const cipher = cipherName();
+    const text = $('message').value;
+    const tooLong = Relay.sizeError(text);
+    current = Suite.run(cipher, tooLong ? '' : text, key(cipher), false);
+    const sizeErr = tooLong || Relay.sizeError(current.output);
+    if (sizeErr) current.output = '';
+    let notes = current.textNotes;
+    if (current.keyError) notes = [['error', NAMES[cipher] + ' key: ' + current.keyError]];
+    if (sizeErr) notes = [['error', sizeErr]];
+    showNotes($('message-notes'), notes);
+    $('preview').textContent = current.output ? 'The server will receive: ' + Relay.messageFrame(cipher, current.output) : '';
+    $('send').disabled = state !== 'open' || !current.output || !text.trim();
+    $('send').textContent = state === 'open' ? 'Encrypt and send' : 'Not connected';
+  }
 
-        function vigenereCipher(text, keyword, mode = 'encrypt') {
-            let result = '';
-            const key = keyword.toUpperCase();
-            let keyIndex = 0;
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const isUpper = char === char.toUpperCase();
-                    const charCode = char.toUpperCase().charCodeAt(0) - 65;
-                    const keyChar = key[keyIndex % key.length].charCodeAt(0) - 65;
-                    const shifted = mode === 'encrypt'
-                        ? (charCode + keyChar) % 26
-                        : (charCode - keyChar + 26) % 26;
-                    let resultChar = String.fromCharCode(shifted + 65);
-                    result += isUpper ? resultChar : resultChar.toLowerCase();
-                    keyIndex++;
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+  // ---- the chat ----
+  function bubble(frame) {
+    const own = frame.sender === myName;
+    const b = el('div', 'bubble' + (own ? ' own' : ''));
+    const meta = el('div', 'meta');
+    meta.append(el('span', 'who', own ? 'You' : frame.sender),
+      ' · ' + new Date(frame.time).toLocaleTimeString() + ' · ' + NAMES[frame.cipher]);
+    b.append(meta);
+    // Decrypted with OUR key for that cipher: a wrong key gives gibberish, exactly like for a spy.
+    const r = Suite.run(frame.cipher, frame.ciphertext, key(frame.cipher), true);
+    b.append(r.keyError ? el('div', 'text nokey', '(enter a valid ' + NAMES[frame.cipher] + ' key above)')
+                        : el('div', 'text plain', r.output));
+    if ($('detailed').checked) b.append(el('div', 'text cipher', 'relayed: ' + frame.ciphertext));
+    return b;
+  }
 
-        function substitutionCipher(text, cipherAlphabet, mode = 'encrypt') {
-            const plainAlphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-            const cipher = cipherAlphabet.toUpperCase();
-            let result = '';
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const isUpper = char === char.toUpperCase();
-                    const index = mode === 'encrypt'
-                        ? plainAlphabet.indexOf(char.toUpperCase())
-                        : cipher.indexOf(char.toUpperCase());
-                    if (index !== -1) {
-                        const newChar = mode === 'encrypt' ? cipher[index] : plainAlphabet[index];
-                        result += isUpper ? newChar : newChar.toLowerCase();
-                    }
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+  function renderChat() {
+    const chat = $('chat');
+    const atBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 40;
+    chat.replaceChildren(...items.map((it) => (it.system ? el('p', 'sys', it.system) : bubble(it.frame))));
+    if (!items.length) chat.append(el('p', 'sys', 'No messages yet.'));
+    if (atBottom) chat.scrollTop = chat.scrollHeight; // follow new messages, unless the user scrolled up
+  }
 
-        function transpositionCipher(text, keyword, mode = 'encrypt') {
-            if (mode === 'encrypt') {
-                const key = keyword.toUpperCase();
-                const n = key.length;
-                const cleanText = text.replace(/\s/g, '');
-                const paddedText = cleanText + '_'.repeat((n - cleanText.length % n) % n);
-                const cols = Array.from({ length: n }, (_, i) => i).sort((a, b) => key[a].localeCompare(key[b]));
-                const rows = [];
-                for (let i = 0; i < paddedText.length; i += n) {
-                    rows.push(paddedText.slice(i, i + n));
-                }
-                let result = '';
-                for (let col of cols) {
-                    for (let row of rows) {
-                        result += row[col] || '';
-                    }
-                }
-                return result;
-            } else {
-                const key = keyword.toUpperCase();
-                const n = key.length;
-                const numRows = Math.ceil(text.length / n);
-                const cols = Array.from({ length: n }, (_, i) => i).sort((a, b) => key[a].localeCompare(key[b]));
-                const colLengths = cols.map(() => numRows);
-                const totalPadding = n * numRows - text.length;
-                for (let i = 0; i < totalPadding; i++) {
-                    colLengths[colLengths.length - 1 - i]--;
-                }
-                const columns = [];
-                let pos = 0;
-                for (let i = 0; i < n; i++) {
-                    const len = colLengths[i];
-                    columns[cols[i]] = text.substr(pos, len);
-                    pos += len;
-                }
-                let result = '';
-                for (let row = 0; row < numRows; row++) {
-                    for (let col = 0; col < n; col++) {
-                        if (row < columns[col].length) {
-                            result += columns[col][row];
-                        }
-                    }
-                }
-                return result.replace(/_/g, '');
-            }
-        }
+  function renderTyping() {
+    const who = [...typingNow.keys()];
+    $('typing').textContent = who.length ? who.join(', ') + (who.length > 1 ? ' are' : ' is') + ' typing...' : '';
+  }
 
-        // Send message
-        function sendMessage() {
-            if (!isConnected) return;
+  function renderStatus(info) {
+    const s = $('status');
+    s.className = 'status alert ' + (state === 'open' ? 'alert-ok' : state === 'connecting' ? 'alert-warn' : 'alert-error');
+    s.textContent = Relay.statusText(state, info, myName, users.length);
+    $('users').textContent = users.length ? 'Online: ' + users.join(', ') : '';
+  }
 
-            const message = document.getElementById('messageInput').value.trim();
-            if (!message) return;
+  // ---- frames from the server ----
+  function onFrame(frame) {
+    if (frame.type === 'welcome') {
+      myName = frame.name;
+      if (document.activeElement !== $('name')) $('name').value = myName;
+      showNotes($('name-notes'), []);
+      renderStatus();
+      renderChat(); // "You" may now point to other bubbles
+    } else if (frame.type === 'system') {
+      users = frame.users;
+      items.push({ system: frame.text });
+      renderStatus();
+      renderChat();
+    } else if (frame.type === 'message') {
+      typingNow.delete(frame.sender);
+      renderTyping();
+      items.push({ frame: frame });
+      renderChat();
+    } else if (frame.type === 'typing') {
+      clearTimeout(typingNow.get(frame.sender));
+      typingNow.set(frame.sender, setTimeout(() => { typingNow.delete(frame.sender); renderTyping(); }, 3000));
+      renderTyping();
+    } else if (frame.type === 'error') {
+      if (frame.about === 'name') showNotes($('name-notes'), [['error', frame.message]]);
+      else showNotes($('message-notes'), [['error', 'Refused by the server: ' + frame.message]]);
+    }
+  }
 
-            const method = document.getElementById('cipherMethod').value;
-            const key = document.getElementById('encryptionKey').value.trim();
+  const link = Relay.connect({
+    onStatus(newState, info) {
+      state = newState;
+      if (state === 'open' && wantedName) link.send(Relay.nameFrame(wantedName)); // a new connection starts as UserN
+      if (state === 'closed') { users = []; typingNow.clear(); renderTyping(); }
+      renderStatus(info);
+      renderComposer();
+    },
+    onFrame: onFrame,
+  });
 
-            // Encrypt
-            let encrypted;
-            if (method === 'caesar') encrypted = caesarCipher(message, key);
-            else if (method === 'vigenere') encrypted = vigenereCipher(message, key);
-            else if (method === 'substitution') encrypted = substitutionCipher(message, key);
-            else if (method === 'transposition') encrypted = transpositionCipher(message, key);
+  // ---- user actions ----
+  $('name-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('name').value.trim();
+    if (!name) { showNotes($('name-notes'), [['error', 'Please choose a name.']]); return; }
+    wantedName = name;
+    if (!link.send(Relay.nameFrame(name))) showNotes($('name-notes'), [['warn', 'Not connected: the name will be used once connected.']]);
+  });
 
-            const data = {
-                type: 'encrypted_message',
-                original: null, // Don't send original
-                encrypted: encrypted,
-                method: method,
-                // key: key, // SECURITY UPGRADE: Don't send key!
-                timestamp: new Date().toLocaleTimeString()
-            };
+  $('send-form').addEventListener('submit', (e) => {
+    e.preventDefault(); // the form is only there so that Enter and the button both send
+    renderComposer();
+    if ($('send').disabled) return;
+    // Nothing is shown yet: the message appears when the server sends it back (= it really got it).
+    if (link.send(Relay.messageFrame(cipherName(), current.output))) {
+      $('message').value = '';
+      lastTyping = 0;
+      renderComposer();
+    }
+  });
 
-            ws.send(JSON.stringify(data));
-            document.getElementById('messageInput').value = '';
-        }
+  $('message').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('send-form').requestSubmit(); }
+  });
+  $('message').addEventListener('input', () => {
+    renderComposer();
+    // "typing" at most every 2 s (the original sent one frame per key press). It carries no text.
+    if ($('message').value && Date.now() - lastTyping > 2000 && link.send(Relay.typingFrame())) lastTyping = Date.now();
+  });
+  for (const cipher of CIPHERS) {
+    $(cipher + '-key').addEventListener('input', () => { renderKeys(); renderComposer(); renderChat(); });
+  }
+  for (const radio of document.querySelectorAll('input[name="cipher"]')) radio.addEventListener('change', renderComposer);
+  $('detailed').addEventListener('change', renderChat);
 
-        // Display message
-        function displayMessage(data) {
-            const isOwn = data.sender_id === myClientId;
-
-            // Decrypt using LOCAL key (Pre-Shared Key Model)
-            let decrypted = data.encrypted; // Default to showing encrypted if key fails
-            const localKey = document.getElementById('encryptionKey').value.trim();
-
-            if (!isOwn || isOwn) {
-                try {
-                    if (data.method === 'caesar') decrypted = caesarCipher(data.encrypted, localKey, 'decrypt');
-                    else if (data.method === 'vigenere') decrypted = vigenereCipher(data.encrypted, localKey, 'decrypt');
-                    else if (data.method === 'substitution') decrypted = substitutionCipher(data.encrypted, localKey, 'decrypt');
-                    else if (data.method === 'transposition') decrypted = transpositionCipher(data.encrypted, localKey, 'decrypt');
-                } catch (e) {
-                    decrypted = "??? (Decryption Failed)";
-                }
-            }
-
-            const chatArea = document.getElementById('chatArea');
-            const wrapper = document.createElement('div');
-            wrapper.className = `message-wrapper ${isOwn ? 'own' : 'other'}`;
-
-            let detailHtml = '';
-            if (currentView === 'detailed') {
-                detailHtml = `
-                    <div class="message-detail">
-                        ${!isOwn ? `<div>🔐 Encrypted: ${data.encrypted}</div>` : ''}
-                        <div>🔑 Decrypted with Key: ${localKey}</div>
-                    </div>
-                `;
-            }
-
-            wrapper.innerHTML = `
-                <div class="message ${isOwn ? 'own' : 'other'}">
-                    ${!isOwn ? `<div class="message-sender">${data.sender}</div>` : ''}
-                    <div class="message-text">${decrypted}</div>
-                    <div class="message-meta">
-                        <span class="cipher-badge">${data.method}</span>
-                        <span>${data.timestamp}</span>
-                    </div>
-                    ${detailHtml}
-                </div>
-            `;
-
-            chatArea.appendChild(wrapper);
-            chatArea.scrollTop = chatArea.scrollHeight;
-        }
-
-        // Display system message
-        function displaySystemMessage(message) {
-            const chatArea = document.getElementById('chatArea');
-            const div = document.createElement('div');
-            div.className = 'system-message';
-            div.textContent = message;
-            chatArea.appendChild(div);
-            chatArea.scrollTop = chatArea.scrollHeight;
-        }
-
-        // Show typing indicator
-        function showTypingIndicator(sender) {
-            const indicator = document.getElementById('typingIndicator');
-            indicator.textContent = `${sender} is typing...`;
-            indicator.style.display = 'block';
-
-            clearTimeout(typingTimeout);
-            typingTimeout = setTimeout(() => {
-                indicator.style.display = 'none';
-            }, 3000);
-        }
-
-        // Typing detection
-        document.getElementById('messageInput').addEventListener('input', function () {
-            if (isConnected && this.value.length > 0) {
-                ws.send(JSON.stringify({ type: 'typing' }));
-            }
-        });
-
-        // Enter to send
-        document.getElementById('messageInput').addEventListener('keypress', function (e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-            }
-        });
-
-        // Auto-resize textarea
-        document.getElementById('messageInput').addEventListener('input', function () {
-            this.style.height = 'auto';
-            this.style.height = this.scrollHeight + 'px';
-        });
-
-        // Connect on load
-        window.addEventListener('load', connectWebSocket);
-    </script>
+  renderKeys();
+  renderComposer();
+  renderChat();
+})();
+</script>
 </body>
-
 </html>

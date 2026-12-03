@@ -18,7 +18,7 @@ Le but est de comprendre chaque chiffrement et de pouvoir expliquer chaque ligne
 | 04 | Messagerie v1 : deux parties échangent des messages chiffrés (navigateur seul) | [`04-messenger-v1/`](04-messenger-v1/) | ✅ corrigé, testé |
 | 05 | Messagerie v2 : relais WebSocket (port 8762) | [`05-messenger-v2-websocket/`](05-messenger-v2-websocket/) | ✅ corrigé, testé |
 | 06 | Messagerie v3 : quatre chiffrements (port 8763) | [`06-messenger-v3-4-ciphers/`](06-messenger-v3-4-ciphers/) | ✅ corrigé, testé |
-| 07 | Messagerie v4 : chat multi-utilisateurs + espion (port 8764) | `07-messenger-v4-multiuser/` | ⏳ à venir |
+| 07 | Messagerie v4 : chat multi-utilisateurs + espion (port 8764) | [`07-messenger-v4-multiuser/`](07-messenger-v4-multiuser/) | ✅ corrigé, testé |
 | 08 | Messagerie v5 : comptes et hachage des mots de passe (port 8766) | `08-messenger-v5-auth/` | ⏳ à venir |
 
 ## Comment lancer un TP

@@ -1,310 +1,138 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GHOST_PROTOCOL // INTERCEPTOR</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            background-color: #000;
-            color: #0f0;
-            font-family: 'Share Tech Mono', monospace;
-            height: 100vh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .scan-line {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 5px;
-            background: rgba(0, 255, 0, 0.3);
-            opacity: 0.4;
-            animation: scan 3s linear infinite;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        @keyframes scan {
-            0% {
-                top: -5px;
-            }
-
-            100% {
-                top: 100vh;
-            }
-        }
-
-        .header {
-            border-bottom: 1px solid #0f0;
-            padding: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #050505;
-        }
-
-        .title {
-            font-size: 24px;
-            text-shadow: 0 0 10px #0f0;
-        }
-
-        .status {
-            font-size: 14px;
-            color: #0f0;
-        }
-
-        .status.active {
-            animation: blink 1s infinite;
-        }
-
-        @keyframes blink {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.5;
-            }
-        }
-
-        .terminal {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            font-size: 16px;
-            line-height: 1.5;
-        }
-
-        .terminal::-webkit-scrollbar {
-            width: 10px;
-        }
-
-        .terminal::-webkit-scrollbar-track {
-            background: #000;
-        }
-
-        .terminal::-webkit-scrollbar-thumb {
-            background: #0f0;
-            border: 1px solid #000;
-        }
-
-        .log-entry {
-            margin-bottom: 15px;
-            border-left: 2px solid #0f0;
-            padding-left: 10px;
-            opacity: 0;
-            animation: fadeIn 0.3s forwards;
-        }
-
-        @keyframes fadeIn {
-            to {
-                opacity: 1;
-            }
-        }
-
-        .timestamp {
-            color: #005500;
-            font-size: 12px;
-        }
-
-        .encrypted-text {
-            color: #ff0000;
-            word-break: break-all;
-        }
-
-        .decrypted-text {
-            color: #0f0;
-            font-weight: bold;
-            text-shadow: 0 0 5px #0f0;
-            margin-top: 5px;
-        }
-
-        .cracking-process {
-            color: #888;
-            font-size: 12px;
-            margin-top: 2px;
-        }
-
-        .success-badge {
-            background: #0f0;
-            color: #000;
-            padding: 2px 5px;
-            font-size: 12px;
-            margin-right: 5px;
-        }
-
-        .grid-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background:
-                linear-gradient(rgba(0, 255, 0, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 255, 0, 0.03) 1px, transparent 1px);
-            background-size: 20px 20px;
-            pointer-events: none;
-            z-index: -1;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spy - what an eavesdropper sees - TP07</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%95%B5%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .status { display: inline-block; margin: 0.5rem 0 0; }
+    .users { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+    .events { max-height: 12rem; overflow-y: auto; margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem; }
+    .events li { overflow-wrap: anywhere; }
+    .intercept { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; margin: 0 0 0.75rem; background: var(--bg); }
+    .meta { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
+    .who { color: var(--cyan); font-weight: 600; }
+    .cipher { font-family: var(--mono); color: var(--purple); overflow-wrap: anywhere; white-space: pre-wrap; margin: 0.4rem 0; }
+    .guess { font-family: var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; margin: 0.25rem 0; }
+    .guess.best { color: var(--green); font-weight: 600; }
+    .note { color: var(--muted); font-size: 0.9rem; margin: 0.4rem 0 0; }
+    .tag { display: inline-block; padding: 0 0.4rem; border-radius: 4px; font-size: 0.8rem; border: 1px solid currentColor; }
+    .tag.likely { color: var(--green); }
+    .tag.guess { color: var(--warn); }
+  </style>
 </head>
-
 <body>
-    <div class="scan-line"></div>
-    <div class="grid-bg"></div>
+<main class="page">
+  <header class="hero">
+    <h1>Spy page</h1>
+    <p class="subtitle">TP07 · connected to the same relay as the chat, it only listens</p>
+    <p class="status alert alert-warn" id="status" role="status">Connecting...</p>
+  </header>
+  <noscript><p class="alert alert-error">This page needs JavaScript to work.</p></noscript>
 
-    <div class="header">
-        <div class="title">GHOST_PROTOCOL // V4.0</div>
-        <div class="status active" id="connectionStatus">WAITING FOR TARGET...</div>
-    </div>
+  <section class="card" aria-labelledby="meta-title">
+    <h2 id="meta-title">1. What the spy learns without breaking anything</h2>
+    <p class="users" id="users">Nobody online.</p>
+    <ul class="events" id="events" aria-live="polite"></ul>
+    <p class="hint">Names, who is online, who is typing and when: encryption hides the content of a message, not these "metadata".
+      The spy itself appears in the list as a UserN that never speaks.</p>
+  </section>
 
-    <div class="terminal" id="terminal">
-        <div class="log-entry">
-            <div class="timestamp">SYSTEM_INIT</div>
-            <div>> INITIALIZING INTERCEPTOR MODULE...</div>
-            <div>> LOADING DICTIONARY ATTACK VECTORS...</div>
-            <div>> LISTENING ON PORT 8764...</div>
-        </div>
-    </div>
+  <section class="card" aria-labelledby="int-title">
+    <h2 id="int-title">2. Intercepted messages (newest first)</h2>
+    <div id="intercepts" aria-live="polite"><p class="hint">No message yet: send one from a chat page.</p></div>
+  </section>
 
-    <script>
-        // Common English words for frequency analysis
-        const COMMON_WORDS = new Set([
-            "the", "be", "to", "of", "and", "a", "in", "that", "have", "i",
-            "it", "for", "not", "on", "with", "he", "as", "you", "do", "at",
-            "this", "but", "his", "by", "from", "they", "we", "say", "her", "she",
-            "or", "an", "will", "my", "one", "all", "would", "there", "their", "what",
-            "so", "up", "out", "if", "about", "who", "get", "which", "go", "me",
-            "hello", "hi", "hey", "test", "message", "how", "are", "is", "am", "thanks"
-        ]);
+  <p class="footer">The spy gets exactly the frames the chat pages get (see the server log). It has no key:
+    it can only try every key (Caesar) or study the ciphertext.</p>
+</main>
 
-        const terminal = document.getElementById('terminal');
-        const status = document.getElementById('connectionStatus');
+<!-- caesar.js and vigenere.js are used by attack.js (brute force, letter counts); relay.js reads the frames. -->
+<script src="caesar.js"></script>
+<script src="vigenere.js"></script>
+<script src="relay.js"></script>
+<script src="attack.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const NAMES = { caesar: 'Caesar', vigenere: 'Vigenère', substitution: 'Substitution', transposition: 'Transposition' };
+  let myName = '';
+  let users = [];
+  let state = 'connecting';
+  let count = 0;
 
-        function log(html) {
-            const div = document.createElement('div');
-            div.className = 'log-entry';
-            div.innerHTML = html;
-            terminal.appendChild(div);
-            terminal.scrollTop = terminal.scrollHeight;
-        }
+  // textContent everywhere: names and ciphertexts come from other people, never parse them as HTML.
+  function el(tag, className, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  const time = (iso) => (iso ? new Date(iso) : new Date()).toLocaleTimeString();
 
-        function caesarDecrypt(text, shift) {
-            let result = '';
-            shift = (26 - shift) % 26; // Convert decrypt shift to forward shift
-            for (let char of text) {
-                if (char.match(/[a-z]/i)) {
-                    const code = char.charCodeAt(0);
-                    const isUpper = char === char.toUpperCase();
-                    const base = isUpper ? 65 : 97;
-                    const shifted = ((code - base + shift) % 26 + 26) % 26 + base;
-                    result += String.fromCharCode(shifted);
-                } else {
-                    result += char;
-                }
-            }
-            return result;
-        }
+  function renderStatus(info) {
+    const s = $('status');
+    s.className = 'status alert ' + (state === 'open' ? 'alert-ok' : state === 'connecting' ? 'alert-warn' : 'alert-error');
+    s.textContent = Relay.statusText(state, info, myName, users.length);
+    $('users').textContent = users.length ? 'Online: ' + users.join(', ') : 'Nobody online.';
+  }
 
-        function scoreText(text) {
-            let score = 0;
-            const words = text.toLowerCase().split(/[^a-z]+/);
-            for (let word of words) {
-                if (COMMON_WORDS.has(word)) score += 1;
-                if (word.length > 3) score += 0.1; // Bonus for longer valid-looking words
-            }
-            return score;
-        }
+  function event(text) {
+    const list = $('events');
+    list.prepend(el('li', '', time() + ' ' + text));
+    while (list.children.length > 50) list.lastChild.remove(); // keep the page light
+  }
 
-        async function crackCaesar(encrypted) {
-            let bestScore = -1;
-            let bestShift = 0;
-            let bestText = "";
+  function intercept(frame) {
+    const a = Attack.analyse(frame);
+    const box = el('article', 'intercept');
+    const meta = el('div', 'meta');
+    meta.append(el('span', 'who', frame.sender), ' · ' + time(frame.time) + ' · ' + NAMES[frame.cipher] +
+                ' · ' + frame.ciphertext.length + ' characters, ' + a.letters + ' letters');
+    box.append(meta, el('div', 'cipher', frame.ciphertext));
 
-            // Simulate "processing" time for effect
-            const processingId = `proc-${Date.now()}`;
-            log(`
-                <div class="timestamp">${new Date().toLocaleTimeString()}</div>
-                <div>> INTERCEPTED ENCRYPTED PACKET</div>
-                <div class="encrypted-text">${encrypted}</div>
-                <div id="${processingId}" class="cracking-process">> BRUTE FORCING... 0%</div>
-            `);
+    if (a.candidates) {
+      const best = a.candidates[0];
+      const c = Attack.confidence(best.text);
+      const line = el('div', 'guess best', 'key ' + best.key + ' → ' + best.text + ' ');
+      line.append(el('span', 'tag ' + c.level, c.level === 'likely'
+        ? 'likely (' + c.known + '/' + c.total + ' letters in known words)'
+        : 'only a guess (no known word)'));
+      box.append(line);
+      for (const other of a.candidates.slice(1, 3)) box.append(el('div', 'guess', 'key ' + other.key + ' → ' + other.text));
+    }
+    if (a.topLetters) {
+      box.append(el('div', 'guess', 'Most frequent letters: ' +
+        a.topLetters.map(([letter, n]) => letter + ' (' + n + ')').join(', ')));
+    }
+    if (a.anagram) box.append(el('div', 'guess', 'Letters of the message, sorted: ' + a.anagram));
+    box.append(el('p', 'note', a.note));
 
-            const procEl = document.getElementById(processingId);
+    const list = $('intercepts');
+    if (!count++) list.replaceChildren();
+    list.prepend(box);
+    while (list.children.length > 30) list.lastChild.remove();
+  }
 
-            // Try all shifts
-            for (let shift = 0; shift < 26; shift++) {
-                const decrypted = caesarDecrypt(encrypted, shift);
-                const score = scoreText(decrypted);
-
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestShift = shift;
-                    bestText = decrypted;
-                }
-
-                // Visual effect: show progress every few iterations
-                if (shift % 5 === 0) {
-                    procEl.innerHTML = `> BRUTE FORCING... ${Math.round((shift / 26) * 100)}% | TRYING SHIFT ${shift}: ${decrypted.substring(0, 20)}...`;
-                    await new Promise(r => setTimeout(r, 50)); // Artificial delay
-                }
-            }
-
-            // Final result
-            procEl.innerHTML = `> CRACK COMPLETE. CONFIDENCE: ${(bestScore * 10).toFixed(1)}%`;
-
-            log(`
-                <div class="timestamp">${new Date().toLocaleTimeString()}</div>
-                <div><span class="success-badge">SUCCESS</span> KEY FOUND: ${bestShift}</div>
-                <div class="decrypted-text">>> ${bestText}</div>
-            `);
-        }
-
-        // WebSocket Connection
-        const ws = new WebSocket('ws://localhost:8764');
-
-        ws.onopen = () => {
-            status.textContent = "CONNECTED // MONITORING TRAFFIC";
-            status.style.color = "#0f0";
-            log(`<div class="timestamp">${new Date().toLocaleTimeString()}</div><div>> UPLINK ESTABLISHED. WAITING FOR TARGETS...</div>`);
-        };
-
-        ws.onclose = () => {
-            status.textContent = "CONNECTION LOST // RETRYING...";
-            status.style.color = "#f00";
-        };
-
-        ws.onmessage = (event) => {
-            const data = JSON.parse(event.data);
-
-            if (data.type === 'encrypted_message') {
-                if (data.method === 'caesar') {
-                    crackCaesar(data.encrypted);
-                } else {
-                    log(`
-                        <div class="timestamp">${new Date().toLocaleTimeString()}</div>
-                        <div>> IGNORED PACKET: ${data.method.toUpperCase()} ENCRYPTION (NOT SUPPORTED)</div>
-                    `);
-                }
-            }
-        };
-
-    </script>
+  // The spy is a normal client: the server cannot tell it apart from a chat page that never speaks.
+  Relay.connect({
+    onStatus(newState, info) {
+      state = newState;
+      if (state === 'closed') users = [];
+      renderStatus(info);
+    },
+    onFrame(frame) {
+      if (frame.type === 'welcome') { myName = frame.name; renderStatus(); }
+      else if (frame.type === 'system') { users = frame.users; event(frame.text); renderStatus(); }
+      else if (frame.type === 'typing') event(frame.sender + ' is typing');
+      else if (frame.type === 'message') { event(frame.sender + ' sent a message (' + NAMES[frame.cipher] + ')'); intercept(frame); }
+    },
+  });
+  renderStatus();
+})();
+</script>
 </body>
-
 </html>
