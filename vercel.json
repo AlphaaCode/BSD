@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "index.html",        "use": "@vercel/static" },
+    { "src": "assets/**",         "use": "@vercel/static" },
+    { "src": "0*/*.html",         "use": "@vercel/static" },
+    { "src": "0*/*.css",          "use": "@vercel/static" },
+    { "src": "0*/*.js",           "use": "@vercel/static" },
+    { "src": "0*/*.png",          "use": "@vercel/static" },
+    { "src": "0*/*.jpg",          "use": "@vercel/static" }
+  ]
+}

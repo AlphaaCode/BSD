@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSD · Bio et sécurisation de données · Yazid Bensefia</title>
+<style>
+  :root { color-scheme: dark; --bg:#0b1020; --surface:#121a30; --border:#2f4170; --text:#e8eefb; --muted:#a3b3d1;
+          --cyan:#22d3ee; --green:#4ade80; --warn:#fbbf24; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, "Segoe UI", sans-serif; line-height:1.55; }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; } h1 span { color: var(--cyan); }
+  p.sub { margin: 0 0 22px; color: var(--muted); }
+  .note { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--warn);
+          border-radius: 10px; padding: 12px 16px; margin: 0 0 24px; color: var(--muted); }
+  .note b { color: var(--text); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+  .card p { margin: 0 0 12px; color: var(--muted); font-size: .92rem; }
+  .tag { display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:999px; border:1px solid var(--border); margin-bottom:8px; }
+  .tag.ok { color: var(--green); border-color: var(--green); } .tag.srv { color: var(--warn); border-color: var(--warn); }
+  a.btn { display:inline-block; margin: 0 8px 8px 0; padding: 8px 12px; border-radius: 8px; background: var(--cyan);
+          color:#04121a; font-weight:600; text-decoration:none; font-size:.9rem; }
+  a.btn:hover, a.btn:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+  a.btn.alt { background: transparent; color: var(--cyan); border: 1px solid var(--cyan); }
+  footer { margin-top: 32px; color: var(--muted); font-size: .9rem; }
+  footer a { color: var(--cyan); }
+</style>
+</head>
+<body>
+<main>
+  <h1>BSD · <span>Bio et sécurisation de données</span></h1>
+  <p class="sub">USTHB · Master 2 · Yazid Bensefia — mes TP de cryptographie, vérifiés, corrigés et testés.</p>
+
+  <div class="note">
+    <b>Pages en ligne = partie navigateur uniquement.</b> Les TP 05 à 08 utilisent un serveur WebSocket Python qui ne peut pas
+    tourner sur ce site. Pour les essayer : télécharger le dépôt, lancer <b>run.bat</b> (Windows) ou <b>./run.sh</b> du TP
+    (le serveur démarre sur le port indiqué), puis ouvrir les pages — elles se connectent à <b>ws://localhost</b>.
+  </div>
+
+  <div class="grid">
+    <section class="card"><span class="tag ok">fonctionne ici</span><h2>TP01 · César</h2>
+      <p>Chiffre par décalage : chiffrer, déchiffrer, clé modulo 26.</p>
+      <a class="btn" href="01-caesar/caesar_web.html">Ouvrir</a></section>
+
+    <section class="card"><span class="tag ok">fonctionne ici</span><h2>TP02 · Vigenère</h2>
+      <p>Chiffrement, casseur automatique et longueur de clé inconnue.</p>
+      <a class="btn" href="02-vigenere/vigenere_web.html">Ouvrir</a></section>
+
+    <section class="card"><span class="tag ok">fonctionne ici</span><h2>TP03 · Suite de chiffrements</h2>
+      <p>César + Vigenère, fréquences des lettres et indice de coïncidence.</p>
+      <a class="btn" href="03-cipher-suite/cipher_suite.html">Ouvrir</a></section>
+
+    <section class="card"><span class="tag ok">fonctionne ici</span><h2>TP04 · Messagerie v1</h2>
+      <p>Deux onglets échangent des messages chiffrés, sans serveur. Ouvrez les deux pages.</p>
+      <a class="btn" href="04-messenger-v1/sender.html">Émetteur</a>
+      <a class="btn alt" href="04-messenger-v1/receiver.html">Récepteur</a></section>
+
+    <section class="card"><span class="tag srv">serveur local requis · port 8762</span><h2>TP05 · Relais WebSocket</h2>
+      <p>Le serveur relaie du texte chiffré sans jamais le lire.</p>
+      <a class="btn" href="05-messenger-v2-websocket/sender_websocket.html">Émetteur</a>
+      <a class="btn alt" href="05-messenger-v2-websocket/receiver_websocket.html">Récepteur</a></section>
+
+    <section class="card"><span class="tag srv">serveur local requis · port 8763</span><h2>TP06 · Quatre chiffrements</h2>
+      <p>César, Vigenère, substitution, transposition.</p>
+      <a class="btn" href="06-messenger-v3-4-ciphers/sender_4ciphers.html">Émetteur</a>
+      <a class="btn alt" href="06-messenger-v3-4-ciphers/receiver_4ciphers.html">Récepteur</a></section>
+
+    <section class="card"><span class="tag srv">serveur local requis · port 8764</span><h2>TP07 · Groupe + espion</h2>
+      <p>Chat multi-utilisateurs et une page « espion » qui ne voit que du chiffré.</p>
+      <a class="btn" href="07-messenger-v4-multiuser/ultimate_messenger.html">Chat</a>
+      <a class="btn alt" href="07-messenger-v4-multiuser/hacker_bot.html">Espion</a></section>
+
+    <section class="card"><span class="tag srv">serveur local requis · port 8766</span><h2>TP08 · Comptes</h2>
+      <p>Inscription, connexion, mots de passe salés (PBKDF2).</p>
+      <a class="btn" href="08-messenger-v5-auth/client_v5.html">Ouvrir</a></section>
+  </div>
+
+  <footer>Code, tests et explications de chaque TP : <a href="https://github.com/AlphaaCode/BSD">github.com/AlphaaCode/BSD</a></footer>
+</main>
+</body>
+</html>
