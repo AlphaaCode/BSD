@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha Chat Messenger V5</title>
+    <style>
+        :root {
+            --bg-color: #0f0c29;
+            --bg-gradient: linear-gradient(to right, #24243e, #302b63, #0f0c29);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --primary: #00d9ff;
+            --accent: #ff00cc;
+            --text: #ffffff;
+            --text-dim: #a0a0a0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- AUTH SCREEN --- */
+        #auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-gradient);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .auth-card h1 {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 5px;
+            color: white;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: var(--primary);
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #00b5d6;
+        }
+
+        .switch-auth {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            cursor: pointer;
+        }
+
+        .switch-auth:hover {
+            color: var(--primary);
+        }
+
+        /* --- MAIN APP --- */
+        #app-container {
+            display: none;
+            /* Hidden until login */
+            width: 100%;
+            height: 100%;
+            display: flex;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: rgba(0, 0, 0, 0.2);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-profile-mini {
+            padding: 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        .user-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .user-item {
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        .user-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .user-item.active {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 3px solid var(--primary);
+        }
+
+        /* CHAT AREA */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.own {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), #008cff);
+            color: #000;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message.other {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom-left-radius: 2px;
+        }
+
+        .message-meta {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .encryption-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .encryption-controls select,
+        .encryption-controls input {
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 4px;
+        }
+
+        .msg-input-wrapper {
+            display: flex;
+            gap: 10px;
+        }
+
+        #msg-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+        }
+
+        #send-btn {
+            width: auto;
+            padding: 0 25px;
+            margin: 0;
+            border-radius: 25px;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+            border: 1px solid var(--primary);
+        }
+
+        .close-modal {
+            float: right;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 217, 255, 0.9);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 3000;
+            font-weight: bold;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* RED BADGE */
+        .notification-badge {
+            width: 10px;
+            height: 10px;
+            background: #ff0055;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #ff0055;
+            display: none;
+            /* Hidden by default */
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- AUTH SCREEN -->
+    <div id="auth-screen">
+        <div class="auth-card">
+            transition: 0.2s;
+            position: relative;
+            }
+
+            .user-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            }
+
+            .user-item.active {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 3px solid var(--primary);
+            }
+
+            /* CHAT AREA */
+            .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(0, 0, 0, 0.1);
+            }
+
+            .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            }
+
+            .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            }
+
+            .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+            }
+
+            @keyframes fadeIn {
+            from {
+            opacity: 0;
+            transform: translateY(10px);
+            }
+
+            to {
+            opacity: 1;
+            transform: translateY(0);
+            }
+            }
+
+            .message.own {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--primary), #008cff);
+            color: #000;
+            border-bottom-right-radius: 2px;
+            }
+
+            .message.other {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom-left-radius: 2px;
+            }
+
+            .message-meta {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            }
+
+            .input-area {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--glass-border);
+            }
+
+            .encryption-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            }
+
+            .encryption-controls select,
+            .encryption-controls input {
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            color: white;
+            border-radius: 4px;
+            }
+
+            .msg-input-wrapper {
+            display: flex;
+            gap: 10px;
+            }
+
+            #msg-input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            }
+
+            #send-btn {
+            width: auto;
+            padding: 0 25px;
+            margin: 0;
+            border-radius: 25px;
+            }
+
+            /* MODAL */
+            .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            }
+
+            .modal-content {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+            border: 1px solid var(--primary);
+            }
+
+            .close-modal {
+            float: right;
+            cursor: pointer;
+            font-size: 1.5rem;
+            }
+
+            /* TOAST NOTIFICATION */
+            .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 217, 255, 0.9);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 0.3s;
+            z-index: 3000;
+            font-weight: bold;
+            }
+
+            .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+            }
+
+            /* RED BADGE */
+            .notification-badge {
+            width: 10px;
+            height: 10px;
+            background: #ff0055;
+            border-radius: 50%;
+            box-shadow: 0 0 5px #ff0055;
+            display: none;
+            /* Hidden by default */
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            }
+            </style>
+            </head>
+
+            <body>
+
+                <!-- AUTH SCREEN -->
+                <div id="auth-screen">
+                    <div class="auth-card">
+                        <h1>Alpha Chat V5</h1>
+                        <div id="login-form">
+                            <input type="text" id="login-username" placeholder="Username">
+                            <input type="password" id="login-password" placeholder="Password">
+                            <button onclick="login()">LOGIN</button>
+                            <p class="switch-auth" onclick="showLogin()">Have an account? Login</p>
+                        </div>
+                        <p id="auth-error" style="color: #ff4444; margin-top: 10px; font-size: 0.9rem;"></p>
+                    </div>
+                </div>
+
+                <!-- MAIN APP -->
+                <div id="app-container">
+                    <!-- SIDEBAR -->
+                    <div class="sidebar">
+                        <div class="user-profile-mini" onclick="openProfileModal()">
+                            <div class="avatar" id="my-avatar">ME</div>
+                            <div>
+                                <div id="my-name" style="font-weight:bold;">Username</div>
+                                <div style="font-size:0.8rem; color:var(--text-dim);">Online</div>
+                            </div>
+                        </div>
+                        <div style="padding: 10px; border-bottom: 1px solid var(--glass-border);">
+                            <button onclick="logout()"
+                                style="margin-top: 0; background: #ff4444; color: white; padding: 8px;">Logout</button>
+                        </div>
+                        <div class="user-list" id="user-list">
+                            <!-- Users will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- CHAT AREA -->
+                    <div class="chat-area">
+                        <div class="chat-header">
+                            <h2 id="chat-title">Global Chat</h2>
+                            <div style="font-size:0.8rem; color:var(--text-dim);" id="chat-status">Public Channel</div>
+                        </div>
+
+                        <div class="messages-container" id="messages">
+                            <!-- Messages go here -->
+                        </div>
+
+                        <div class="input-area">
+                            <div class="encryption-controls">
+                                <select id="cipher-method">
+                                    <option value="none">No Encryption</option>
+                                    <option value="caesar">Caesar Cipher</option>
+                                    <option value="vigenere">Vigenère Cipher</option>
+                                    <option value="substitution">Substitution</option>
+                                    <option value="transposition">Transposition</option>
+                                </select>
+                                <input type="text" id="cipher-key" placeholder="Secret Key (Required for Encrypted)">
+                            </div>
+                            <div class="msg-input-wrapper">
+                                <input type="text" id="msg-input" placeholder="Type a message..."
+                                    onkeypress="handleEnter(event)">
+                                <button id="send-btn" onclick="sendMessage()">➤</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PROFILE MODAL -->
+                <div id="profile-modal" class="modal">
+                    <div class="modal-content">
+                        <span class="close-modal" onclick="closeProfileModal()">&times;</span>
+                        <h2>Edit Profile</h2>
+                        <input type="text" id="edit-display-name" placeholder="Display Name">
+                        <input type="text" id="edit-bio" placeholder="Bio / Status">
+                        <input type="color" id="edit-color" style="height: 50px; cursor: pointer;">
+                        <button onclick="saveProfile()">Save Changes</button>
+                    </div>
+                    .message-meta {
+                    font-size: 0.7rem;
+                    opacity: 0.7;
+                    margin-bottom: 4px;
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 10px;
+                    }
+
+                    .input-area {
+                    padding: 20px;
+                    background: rgba(0, 0, 0, 0.2);
+                    border-top: 1px solid var(--glass-border);
+                    }
+
+                    .encryption-controls {
+                    display: flex;
+                    gap: 10px;
+                    margin-bottom: 10px;
+                    }
+
+                    .encryption-controls select,
+                    .encryption-controls input {
+                    padding: 8px;
+                    background: rgba(0, 0, 0, 0.3);
+                    border: 1px solid var(--glass-border);
+                    color: white;
+                    border-radius: 4px;
+                    }
+
+                    .msg-input-wrapper {
+                    display: flex;
+                    gap: 10px;
+                    }
+
+                    #msg-input {
+                    flex: 1;
+                    padding: 12px;
+                    border-radius: 25px;
+                    border: 1px solid var(--glass-border);
+                    background: rgba(0, 0, 0, 0.3);
+                    color: white;
+                    }
+
+                    #send-btn {
+                    width: auto;
+                    padding: 0 25px;
+                    margin: 0;
+                    border-radius: 25px;
+                    }
+
+                    /* MODAL */
+                    .modal {
+                    display: none;
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0, 0, 0, 0.8);
+                    z-index: 2000;
+                    justify-content: center;
+                    align-items: center;
+                    }
+
+                    .modal-content {
+                    background: #1a1a2e;
+                    padding: 30px;
+                    border-radius: 15px;
+                    width: 400px;
+                    border: 1px solid var(--primary);
+                    }
+
+                    .close-modal {
+                    float: right;
+                    cursor: pointer;
+                    font-size: 1.5rem;
+                    }
+
+                    /* TOAST NOTIFICATION */
+                    .toast {
+                    position: fixed;
+                    bottom: 20px;
+                    right: 20px;
+                    background: rgba(0, 217, 255, 0.9);
+                    color: #000;
+                    padding: 15px 25px;
+                    border-radius: 10px;
+                    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                    transform: translateY(100px);
+                    opacity: 0;
+                    transition: 0.3s;
+                    z-index: 3000;
+                    font-weight: bold;
+                    }
+
+                    .toast.show {
+                    transform: translateY(0);
+                    opacity: 1;
+                    }
+
+                    /* RED BADGE */
+                    .notification-badge {
+                    width: 10px;
+                    height: 10px;
+                    background: #ff0055;
+                    border-radius: 50%;
+                    box-shadow: 0 0 5px #ff0055;
+                    display: none;
+                    /* Hidden by default */
+                    position: absolute;
+                    right: 15px;
+                    top: 50%;
+                    transform: translateY(-50%);
+                    }
+                    </style>
+                    </head>
+
+                    <body>
+
+                        <!-- AUTH SCREEN -->
+                        <div id="auth-screen">
+                            <div class="auth-card">
+                                <h1>Alpha Chat V5</h1>
+                                <div id="login-form">
+                                    <input type="text" id="login-username" placeholder="Username">
+                                    <input type="password" id="login-password" placeholder="Password">
+                                    <button onclick="login()">LOGIN</button>
+                                    <p class="switch-auth" onclick="showLogin()">Have an account? Login</p>
+                                </div>
+                                <p id="auth-error" style="color: #ff4444; margin-top: 10px; font-size: 0.9rem;"></p>
+                            </div>
+                        </div>
+
+                        <!-- MAIN APP -->
+                        <div id="app-container">
+                            <!-- SIDEBAR -->
+                            <div class="sidebar">
+                                <div class="user-profile-mini" onclick="openProfileModal()">
+                                    <div class="avatar" id="my-avatar">ME</div>
+                                    <div>
+                                        <div id="my-name" style="font-weight:bold;">Username</div>
+                                        <div style="font-size:0.8rem; color:var(--text-dim);">Online</div>
+                                    </div>
+                                </div>
+                                <div style="padding: 10px; border-bottom: 1px solid var(--glass-border);">
+                                    <button onclick="logout()"
+                                        style="margin-top: 0; background: #ff4444; color: white; padding: 8px;">Logout</button>
+                                </div>
+                                <div class="user-list" id="user-list">
+                                    <!-- Users will be populated here -->
+                                </div>
+                            </div>
+
+                            <!-- CHAT AREA -->
+                            <div class="chat-area">
+                                <div class="chat-header">
+                                    <h2 id="chat-title">Global Chat</h2>
+                                    <div style="font-size:0.8rem; color:var(--text-dim);" id="chat-status">Public
+                                        Channel</div>
+                                </div>
+
+                                <div class="messages-container" id="messages">
+                                    <!-- Messages go here -->
+                                </div>
+
+                                <div class="input-area">
+                                    <div class="encryption-controls">
+                                        <select id="cipher-method">
+                                            <option value="none">No Encryption</option>
+                                            <option value="caesar">Caesar Cipher</option>
+                                            <option value="vigenere">Vigenère Cipher</option>
+                                            <option value="substitution">Substitution</option>
+                                            <option value="transposition">Transposition</option>
+                                        </select>
+                                        <input type="text" id="cipher-key"
+                                            placeholder="Secret Key (Required for Encrypted)">
+                                    </div>
+                                    <div class="msg-input-wrapper">
+                                        <input type="text" id="msg-input" placeholder="Type a message..."
+                                            onkeypress="handleEnter(event)">
+                                        <button id="send-btn" onclick="sendMessage()">➤</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PROFILE MODAL -->
+                        <div id="profile-modal" class="modal">
+                            <div class="modal-content">
+                                <span class="close-modal" onclick="closeProfileModal()">&times;</span>
+                                <h2>Edit Profile</h2>
+                                <input type="text" id="edit-display-name" placeholder="Display Name">
+                                <input type="text" id="edit-bio" placeholder="Bio / Status">
+                                <input type="color" id="edit-color" style="height: 50px; cursor: pointer;">
+                                <button onclick="saveProfile()">Save Changes</button>
+                            </div>
+                        </div>
+
+                        <!-- TOAST -->
+                        <div id="toast" class="toast">New Message!</div>
+
+                        <script>
+                            // --- STATE ---
+                            let ws;
+                            let currentUser = null;
+                            let token = null;
+                            let currentTarget = 'global'; // 'global' or username
+                            let users = {}; // Cache of user profiles
+                            let messages = { 'global': [] }; // { target: [msgs] }
+                            let unreadCounts = {}; // { target: count }
+
+                            // --- CRYPTOGRAPHY FUNCTIONS ---
+                            const caesarCipher = (str, key, mode) => {
+                                const shift = mode === 'encrypt' ? parseInt(key) : -parseInt(key);
+                                return str.replace(/[a-zA-Z]/g, char => {
+                                    const base = char <= 'Z' ? 65 : 97;
+                                    return String.fromCharCode(((char.charCodeAt(0) - base + shift) % 26 + 26) % 26 + base);
+                                });
+                            };
+
+                            const encryptMessage = (msg, method, key) => {
+                                if (method === 'none') return msg;
+                                if (!key) { alert("Encryption key required!"); return null; }
+                                if (method === 'caesar') return caesarCipher(msg, key, 'encrypt');
+                                return msg; // Placeholder
+                            };
+
+                            const decryptMessage = (msg, method, key) => {
+                                if (method === 'none') return msg;
+                                if (!key) return "[LOCKED] Enter key to view";
+                                if (method === 'caesar') return caesarCipher(msg, key, 'decrypt');
+                                return msg;
+                            };
+
+                            // --- WEBSOCKET & AUTH ---
+                            function connect() {
+                                ws = new WebSocket('ws://localhost:8766');
+
+                                ws.onopen = () => {
+                                    console.log("Connected to server");
+                                    // Check for saved session
+                                    const session = localStorage.getItem('chat_session');
+                                    if (session) {
+                                        const { username, token: savedToken } = JSON.parse(session);
+                                        ws.send(JSON.stringify({ type: 'login_token', username: username, token: savedToken }));
+                                    }
+                                };
+
+                                ws.onmessage = (event) => {
+                                    const data = JSON.parse(event.data);
+                                    handleServerMessage(data);
+                                };
+
+                                ws.onclose = () => {
+                                    console.log("Disconnected");
+                                    // Optional: Auto-reconnect logic
+                                };
+                            }
+
+                            function handleServerMessage(data) {
+                                switch (data.type) {
+                                    case 'register_success':
+                                        alert(data.message);
+                                        showLogin();
+                                        break;
+                                    case 'login_success':
+                                        token = data.token;
+                                        currentUser = { username: data.username, ...data.profile };
+
+                                        // Save session
+                                        localStorage.setItem('chat_session', JSON.stringify({ username: data.username, token: token }));
+
+                                        document.getElementById('auth-screen').style.display = 'none';
+                                        document.getElementById('app-container').style.display = 'flex';
+                                        updateMyProfileUI();
+                                        break;
+                                    case 'user_list':
+                                        renderUserList(data.users);
+                                        break;
+                                    case 'message':
+                                        receiveMessage(data);
+                                        break;
+                                    case 'history':
+                                        handleHistory(data);
+                                        break;
+                                    case 'profile_updated':
+                                        // handled optimistically, but could sync here
+                                        break;
+                                    case 'error':
+                                        document.getElementById('auth-error').innerText = data.message;
+                                        break;
+                                }
+                            }
+
+                            function login() {
+                                const u = document.getElementById('login-username').value;
+                                const p = document.getElementById('login-password').value;
+                                ws.send(JSON.stringify({ type: 'login', username: u, password: p }));
+                            }
+
+                            function register() {
+                                const u = document.getElementById('reg-username').value;
+                                const p = document.getElementById('reg-password').value;
+                                ws.send(JSON.stringify({ type: 'register', username: u, password: p }));
+                            }
+
+                            function logout() {
+                                localStorage.removeItem('chat_session');
+                                location.reload();
+                            }
+
+                            // --- UI LOGIC ---
+                            function showRegister() {
+                                document.getElementById('login-form').style.display = 'none';
+                                document.getElementById('register-form').style.display = 'block';
+                                document.getElementById('auth-error').innerText = '';
+                            }
+
+                            function showLogin() {
+                                document.getElementById('register-form').style.display = 'none';
+                                document.getElementById('login-form').style.display = 'block';
+                                document.getElementById('auth-error').innerText = '';
+                            }
+
+                            function updateMyProfileUI() {
+                                document.getElementById('my-name').innerText = currentUser.display_name || currentUser.username;
+                                document.getElementById('my-avatar').innerText = (currentUser.display_name || currentUser.username)[0].toUpperCase();
+                                document.getElementById('my-avatar').style.background = currentUser.color || '#00d9ff';
+                            }
+
+                            function renderUserList(userList) {
+                                const listEl = document.getElementById('user-list');
+                                // Keep Global Chat at top
+                                const globalUnread = unreadCounts['global'] ? 'display:block' : '';
+                                let html = `
+                <div class="user-item ${currentTarget === 'global' ? 'active' : ''}" onclick="selectChat('global')" id="user-item-global">
+                    <div class="avatar" style="background:var(--accent);">🌐</div>
+                    <div>Global Chat</div>
+                    <div class="notification-badge" id="badge-global" style="${globalUnread}"></div>
+                </div>
+            `;
+
+                                userList.forEach(u => {
+                                    if (u.username === currentUser.username) return; // Don't show self
+                                    users[u.username] = u; // Cache
+                                    const unread = unreadCounts[u.username] ? 'display:block' : '';
+                                    html += `
+                    <div class="user-item ${currentTarget === u.username ? 'active' : ''}" onclick="selectChat('${u.username}')" id="user-item-${u.username}">
+                        <div class="avatar" style="background:${u.color};">${u.display_name[0].toUpperCase()}</div>
+                        <div>
+                            <div style="font-weight:bold;">${u.display_name}</div>
+                            <div style="font-size:0.7rem; opacity:0.7;">${u.bio || ''}</div>
+                        </div>
+                        <div class="notification-badge" id="badge-${u.username}" style="${unread}"></div>
+                    </div>
+                `;
+                                });
+                                listEl.innerHTML = html;
+                            }
+
+                            function selectChat(target) {
+                                currentTarget = target;
+
+                                // Clear badge
+                                const badge = document.getElementById(`badge-${target}`);
+                                if (badge) badge.style.display = 'none';
+                                unreadCounts[target] = 0;
+
+                                // Update active state
+                                document.querySelectorAll('.user-item').forEach(el => el.classList.remove('active'));
+                                const activeItem = document.getElementById(`user-item-${target}`);
+                                if (activeItem) activeItem.classList.add('active');
+
+                                // Update Header
+                                if (target === 'global') {
+                                    document.getElementById('chat-title').innerText = "Global Chat";
+                                    document.getElementById('chat-status').innerText = "Public Channel";
+                                } else {
+                                    const u = users[target];
+                                    if (u) {
+                                        document.getElementById('chat-title').innerText = u.display_name;
+                                        document.getElementById('chat-status').innerText = u.bio || "User";
+                                    }
+                                }
+
+                                // Request History from Server
+                                messages[target] = []; // Clear local cache to avoid dupes on re-fetch
+                                renderMessages(); // Clear view
+                                ws.send(JSON.stringify({ type: 'get_history', target: target }));
+                            }
+
+                            function handleHistory(data) {
+                                const target = data.target;
+                                messages[target] = data.messages;
+                                if (currentTarget === target) {
+                                    renderMessages();
+                                }
+                            }
+
+                            function sendMessage() {
+                                const input = document.getElementById('msg-input');
+                                const text = input.value.trim();
+                                if (!text) return;
+
+                                const method = document.getElementById('cipher-method').value;
+                                const key = document.getElementById('cipher-key').value;
+
+                                const encrypted = encryptMessage(text, method, key);
+                                if (encrypted === null) return;
+
+                                const msgPayload = {
+                                    type: 'message',
+                                    target: currentTarget,
+                                    encrypted: encrypted,
+                                    method: method
+                                };
+                                ws.send(JSON.stringify(msgPayload));
+                                input.value = '';
+                            }
+
+                            function receiveMessage(data) {
+                                // Determine chat target
+                                let chatTarget = data.target === 'global' ? 'global' : (data.sender === currentUser.username ? data.target : data.sender);
+
+                                // Decrypt locally
+                                const key = document.getElementById('cipher-key').value;
+                                const decrypted = decryptMessage(data.encrypted, data.method, key);
+
+                                const msgObj = {
+                                    ...data,
+                                    isOwn: data.sender === currentUser.username,
+                                    decrypted: decrypted
+                                };
+
+                                saveMessage(msgObj, chatTarget);
+
+                                // Notification Logic
+                                if (chatTarget !== currentTarget) {
+                                    // Show Badge
+                                    const badge = document.getElementById(`badge-${chatTarget}`);
+                                    if (badge) badge.style.display = 'block';
+                                    unreadCounts[chatTarget] = (unreadCounts[chatTarget] || 0) + 1;
+
+                                    // Show Toast
+                                    const senderName = users[data.sender]?.display_name || data.sender;
+                                    showToast(`New message from ${senderName}`);
+                                }
+                            }
+
+                            function showToast(msg) {
+                                const toast = document.getElementById('toast');
+                                toast.innerText = msg;
+                                toast.classList.add('show');
+                                setTimeout(() => {
+                                    toast.classList.remove('show');
+                                }, 3000);
+                            }
+
+                            function saveMessage(msg, target) {
+                                if (!messages[target]) messages[target] = [];
+                                messages[target].push(msg);
+
+                                if (target === currentTarget) {
+                                    renderMessages();
+                                }
+                            }
+
+                            function renderMessages() {
+                                const container = document.getElementById('messages');
+                                const msgs = messages[currentTarget] || [];
+
+                                container.innerHTML = msgs.map(m => {
+                                    const senderName = m.isOwn ? "You" : (users[m.sender]?.display_name || m.sender);
+                                    const key = document.getElementById('cipher-key').value;
+                                    const text = m.isOwn ? m.decrypted : decryptMessage(m.encrypted, m.method, key);
+
+                                    return `
+                    <div class="message ${m.isOwn ? 'own' : 'other'}">
+                        <div class="message-meta">
+                            <span>${senderName}</span>
+                            <span>${new Date(m.timestamp).toLocaleTimeString()}</span>
+                        </div>
+                        <div>${text}</div>
+                        ${m.method !== 'none' ? `<div style="font-size:0.6rem; opacity:0.5; margin-top:5px;">🔒 ${m.method}</div>` : ''}
+                    </div>
+                `;
+                                }).join('');
+                                container.scrollTop = container.scrollHeight;
+                            }
+
+                            function handleEnter(e) {
+                                if (e.key === 'Enter') sendMessage();
+                            }
+
+                            // --- PROFILE MODAL ---
+                            function openProfileModal() {
+                                document.getElementById('edit-display-name').value = currentUser.display_name;
+                                document.getElementById('edit-bio').value = currentUser.bio;
+                                document.getElementById('edit-color').value = currentUser.color;
+                                document.getElementById('profile-modal').style.display = 'flex';
+                            }
+
+                            function closeProfileModal() {
+                                document.getElementById('profile-modal').style.display = 'none';
+                            }
+
+                            function saveProfile() {
+                                const profile = {
+                                    display_name: document.getElementById('edit-display-name').value,
+                                    bio: document.getElementById('edit-bio').value,
+                                    color: document.getElementById('edit-color').value
+                                };
+
+                                ws.send(JSON.stringify({ type: 'update_profile', profile: profile }));
+
+                                // Optimistic update
+                                currentUser = { ...currentUser, ...profile };
+                                updateMyProfileUI();
+                                closeProfileModal();
+                            }
+
+                            // Start
+                            connect();
+                        </script>
+                    </body>
+
+</html>
