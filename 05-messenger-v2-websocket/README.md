@@ -113,6 +113,7 @@ L'historique git garde l'original : `git diff <commit "TP05: original version"> 
 | **XSS** : messages affichés avec `innerHTML` dans les deux pages | `textContent` partout (testé dans Chrome) |
 | Relais avec `asyncio.gather` sur tous les clients | `broadcast()` de `websockets` : un client lent ou parti ne bloque pas les autres |
 | Port 8762 déjà pris : longue trace Python | message clair « is the server already running in another window? » |
+| Port 8762 pris par **un autre programme** (ex. un ancien serveur de messagerie) : les pages affichaient « Connected », le message restait sur « Sending... » et rien n'arrivait | si le serveur ne parle pas le protocole du relais dans les 2 s, la page affiche « this is not the TP05 relay: another program is using port 8762 » et bloque l'envoi (testé) |
 | Chiffrements recopiés dans les pages : César `3.5` lu comme 3 et clés limitées à 1–25 ; Vigenère sans `à`, `é` et clé `clé` refusée ; `alert()` ; message rogné (`trim()`) | modules du TP03 (règles TP01/TP02, mêmes tests), messages dans la page, texte envoyé tel quel |
 | Icône introuvable (404), logo `alpha_chat_logo.jpg` inutilisé, styles différents du reste | logo en icône et en en-tête, thème commun (`style.css`), lisible à 375 px |
 | `run.bat` / `run.sh` dépendaient de `../../scripts` | lanceurs autonomes : `.venv`, attente du port, ouverture des deux pages, menu de tests, pause en cas d'erreur |

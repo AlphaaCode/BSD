@@ -116,11 +116,42 @@ test('reconnects by itself after 1 s, 2 s, 4 s ... (max 10 s), and starts again 
 
 test('close() stops for good: no reconnection', () => {
   const net = fakeNetwork();
-  const { link } = start(net);
+  const { link, log } = start(net);
   net.sockets[0].serverAccepts();
   link.close();
   net.sockets[0].onclose({ code: 1000 });
-  assert.equal(net.timers.length, 0);
+  while (net.timers.length) net.runTimer();  // nothing a leftover timer does may reconnect or report
+  assert.equal(net.sockets.length, 1);
+  assert.deepEqual(log.status, ['connecting', 'open']);
+});
+
+test('another program on the port (connects, never speaks the protocol) is reported as "wrong"', () => {
+  const net = fakeNetwork();
+  const { log } = start(net);
+  net.sockets[0].serverAccepts();
+  net.sockets[0].serverSays('{"type":"connection","message":"Connected to Secure Messenger Server"}');  // not our protocol
+  assert.equal(net.timers[0].ms, Relay.SILENCE_MS);
+  net.runTimer();
+  assert.deepEqual(log.status, ['connecting', 'open', 'wrong']);
+  assert.match(Relay.statusText('wrong', null, '?'), /port 8762/);
+});
+
+test('the real relay (its first frame arrives at once) is never reported as "wrong"', () => {
+  const net = fakeNetwork();
+  const { log } = start(net);
+  net.sockets[0].serverAccepts();
+  net.sockets[0].serverSays('{"type":"online","count":1}');
+  net.runTimer();
+  assert.deepEqual(log.status, ['connecting', 'open']);
+});
+
+test('a dropped connection cancels the "wrong" report of the old socket', () => {
+  const net = fakeNetwork();
+  const { log } = start(net);
+  net.sockets[0].serverAccepts();
+  net.sockets[0].drop();
+  net.runTimer();  // the silence timer of the dead socket: must stay quiet
+  assert.deepEqual(log.status, ['connecting', 'open', 'closed:1000']);
 });
 
 test('status texts', () => {
